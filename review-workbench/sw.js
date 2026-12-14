@@ -1,6 +1,6 @@
 /* 需求变更评审工作台 · Service Worker
    版本号：每次发布前 +1，客户端会拉取新版本并清理旧缓存 */
-const VERSION = 'cr-workbench-v2';
+const VERSION = 'cr-workbench-v14';
 const CORE = [
   './',
   './index.html',
