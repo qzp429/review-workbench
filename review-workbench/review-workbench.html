@@ -259,6 +259,13 @@
   .panel-head h3{font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#E2ECF6}
   .panel-head .hint{font-size:10.5px;color:#66798C;font-family:var(--mono)}
   .panel-head .ph-right{display:flex;align-items:center;gap:10px;min-width:0}
+  /* 变更台账：待办 / 已办 子页签 */
+  .ledger-tabs{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.03);border:1px solid var(--rule);border-radius:3px;padding:2px}
+  .ledger-tabs button{background:none;border:0;color:var(--muted);font-size:11.5px;font-weight:600;letter-spacing:.02em;padding:5px 13px;border-radius:2px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .ledger-tabs button:hover{color:var(--ink)}
+  .ledger-tabs button.active{background:var(--accent-soft);color:var(--accent-ink)}
+  .ledger-tabs button .lt-num{font-family:var(--mono);font-size:10px;min-width:17px;height:16px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;background:rgba(148,163,184,.18);color:#C7D6E5}
+  .ledger-tabs button.active .lt-num{background:var(--accent);color:#04101D}
   .tbl-scroll{overflow:auto;max-height:calc(100vh - 330px)}
   table.tbl{width:100%;border-collapse:collapse;font-size:12px}
   .tbl thead th{position:sticky;top:0;z-index:2;background:#0E1B27;text-align:left;font-family:var(--font);font-size:11.5px;letter-spacing:.02em;color:#D7E5F3;padding:10px;border-bottom:1px solid var(--rule-strong);white-space:nowrap;font-weight:700;box-shadow:inset 0 -2px 0 rgba(46,144,250,.55)}
@@ -266,6 +273,10 @@
   .tbl tbody tr{cursor:pointer;transition:background .12s}
   .tbl tbody tr:hover{background:rgba(46,144,250,.06)}
   .tbl tbody tr:last-child td{border-bottom:0}
+  /* 台账「操作」列固定在右侧：横向滚动时不随内容移动 */
+  .tbl th.col-action,.tbl td.col-action{position:sticky;right:0;background:var(--surface2);box-shadow:-8px 0 14px -8px rgba(0,0,0,.8)}
+  .tbl th.col-action{z-index:4;background:#0E1B27;box-shadow:inset 0 -2px 0 rgba(46,144,250,.55),-8px 0 14px -8px rgba(0,0,0,.8)}
+  .tbl tbody tr:hover td.col-action{background:var(--surface3)}
   .tbl td.tt{white-space:normal;min-width:240px;max-width:340px;font-weight:600;line-height:1.45;color:#E4EEF8}
   .tbl td.code{font-family:var(--mono);font-size:11.5px;color:#A9BFD2}
   .status-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:3px;white-space:nowrap;border:1px solid rgba(255,255,255,.06)}
@@ -380,8 +391,9 @@
   /* ---------- drawer ---------- */
   .scrim{position:fixed;inset:0;background:rgba(2,6,10,.66);backdrop-filter:blur(2px);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
   .scrim.on{opacity:1;pointer-events:auto}
-  .drawer{position:fixed;top:0;right:0;bottom:0;width:760px;max-width:96vw;background:var(--bg);border-left:1px solid var(--rule-strong);z-index:61;transform:translateX(102%);transition:transform .24s cubic-bezier(.2,.8,.3,1);display:flex;flex-direction:column;box-shadow:-24px 0 60px rgba(0,0,0,.55)}
-  .drawer.on{transform:none}
+  /* 详情弹框：居中展示（原为右侧抽屉）。保留 z-index:61，低于 overlay(80)，确保流程轨迹/确认/审批等子弹框正常覆盖；保留 #drawer 选择器与三段式布局，wireDrawer 交互逻辑不变。 */
+  .drawer{position:fixed;left:50%;top:50%;width:820px;max-width:94vw;max-height:92vh;background:linear-gradient(180deg,#0F1923,#0B1219);border:1px solid var(--rule-strong);border-radius:4px;z-index:61;transform:translate(-50%,-48%) scale(.97);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.3,1),opacity .18s;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.72),0 0 0 1px rgba(46,144,250,.08)}
+  .drawer.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
   .d-head{padding:17px 22px 14px;border-bottom:1px solid var(--rule);background:linear-gradient(180deg,#0E1721,#0B1219);flex:none}
   .d-top{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
   .d-close{margin-left:auto;width:28px;height:28px;border:1px solid var(--rule-strong);background:var(--bg2);color:#7C8FA2;font-size:15px;line-height:1;cursor:pointer;border-radius:3px;transition:.15s}
@@ -423,6 +435,20 @@
   .mreq.must{background:var(--danger-soft);color:#FF9A91;border-color:rgba(240,68,56,.3)}
   .mreq.opt{background:rgba(148,163,184,.1);color:#8A9AAB;border-color:var(--rule)}
   .mreq.off{background:transparent;color:#4E6274;border-color:var(--rule)}
+  .mat-sheet{border:0;background:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0 4px;line-height:1.5;flex:none;text-decoration:underline;text-underline-offset:2px}
+  .mat-sheet:hover{color:#B7DBFF}
+  .impact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .impact-card{border:1px solid var(--rule);border-radius:3px;background:var(--bg2);overflow:hidden}
+  .impact-card .ih{display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid var(--rule)}
+  .impact-card .ii{width:20px;height:20px;border-radius:3px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#06121E;flex:none}
+  .impact-card .iname{font-size:12px;font-weight:600;color:#CFDCE9}
+  .impact-card .ibody{padding:8px 11px 8px 26px;margin:0;list-style:none}
+  .impact-card .ibody li{position:relative;font-size:11px;color:#9FB4C8;line-height:1.6;padding:2px 0 2px 10px}
+  .impact-card .ibody li::before{content:"·";position:absolute;left:1px;color:#4E6274;font-weight:700}
+  .impact-filled{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--bg2);padding:10px 12px}
+  .impact-filled h5{margin:0 0 8px;font-size:11px;color:#66798C;font-weight:600}
+  .impact-filled .fm{font-size:10px;color:#66798C}
+  .impact-filled .fm b{display:block;font-size:11.5px;color:#CFDCE9;font-weight:600;margin-top:2px;line-height:1.5}
   .q7{list-style:none;counter-reset:q;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
   .q7 li{counter-increment:q;font-size:11px;line-height:1.6;padding:4px 0 4px 21px;position:relative;color:#A9BCCE}
   .q7 li::before{content:counter(q);position:absolute;left:0;top:5px;width:14px;height:14px;display:grid;place-items:center;font-family:var(--mono);font-size:8.5px;color:var(--accent);border:1px solid var(--rule-strong);border-radius:50%}
@@ -441,6 +467,23 @@
   .timeline li::before{content:"";position:absolute;left:-18px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--rule-strong)}
   .timeline li:first-child::before{background:var(--accent);box-shadow:0 0 8px rgba(46,144,250,.7)}
   .timeline .tt{font-family:var(--mono);font-size:9px;color:#5C7086;margin-left:6px}
+  /* ---------- 流程轨迹弹窗 ---------- */
+  .flow-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;padding:10px 12px;background:var(--bg2);border:1px solid var(--rule);border-radius:3px;margin-bottom:16px}
+  .flow-meta .fm{font-size:10px;color:#66798C}
+  .flow-meta .fm b{display:block;font-size:11.5px;color:#CFDCE9;font-weight:600;margin-top:3px;line-height:1.4}
+  .flow-track{list-style:none;margin:0;padding:0}
+  .flow-node{position:relative;padding:0 0 15px 28px;min-height:30px}
+  .flow-node::before{content:"";position:absolute;left:8px;top:17px;bottom:0;width:1px;background:var(--rule)}
+  .flow-node:last-child::before{display:none}
+  .flow-node .fn-dot{position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;border:2px solid var(--rule-strong);background:var(--bg2);z-index:1}
+  .flow-node.done .fn-dot{background:var(--ok);border-color:var(--ok)}
+  .flow-node.done::before{background:rgba(46,204,143,.5)}
+  .flow-node.cur .fn-dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .flow-node .fn-name{font-size:12px;font-weight:600;color:#C4D4E4}
+  .flow-node.cur .fn-name{color:var(--accent-ink)}
+  .flow-node.todo .fn-name{color:#6B7D90}
+  .flow-node .fn-sub{font-size:10px;color:#66798C;margin-left:8px}
+  .flow-node .fn-note{font-size:10.5px;color:#9FB4C8;margin-top:4px;line-height:1.55;background:var(--accent-soft);border-left:2px solid var(--accent);padding:5px 9px;border-radius:0 3px 3px 0}
   .d-foot{flex:none;padding:11px 22px;display:flex;align-items:center;gap:8px;background:var(--bg2);border-top:1px solid var(--rule)}
   .d-foot .spacer{flex:1}
   .link-danger{border:0;background:none;color:#FF8B80;font-size:11px;cursor:pointer;padding:5px 8px;border-radius:3px}
@@ -448,12 +491,12 @@
 
   /* ---------- modal ---------- */
   .overlay{position:fixed;inset:0;z-index:80;background:rgba(2,6,10,.68);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px}
-  .modal{width:660px;max-width:100%;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#0F1923,#0B1219);border:1px solid var(--rule-strong);border-radius:3px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(46,144,250,.08)}
-  .modal-head{padding:17px 22px 13px;border-bottom:1px solid var(--rule);background:rgba(255,255,255,.012)}
+  .modal{width:660px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,#0F1923,#0B1219);border:1px solid var(--rule-strong);border-radius:3px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(46,144,250,.08)}
+  .modal-head{padding:17px 22px 13px;border-bottom:1px solid var(--rule);background:rgba(255,255,255,.012);flex:none}
   .modal-head h2{font-size:15.5px;font-weight:700;color:#F0F6FC}
   .modal-head p{font-size:10.5px;color:#7C8FA2;margin-top:4px;line-height:1.6}
   .modal-head p b{color:#A9C4DD;font-family:var(--mono)}
-  .modal-body{padding:16px 22px}
+  .modal-body{padding:16px 22px;overflow-y:auto;min-height:0;flex:1 1 auto}
   .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .form-grid .full{grid-column:1/-1}
   .form-grid label{display:block;font-size:10.5px;color:#7C8FA2;letter-spacing:.06em;margin-bottom:5px}
@@ -463,7 +506,14 @@
   .form-grid input,.form-grid select,.form-grid textarea{width:100%}
   .form-grid textarea{min-height:56px}
   .f-hint{font-size:10px;color:#5C7086;margin-top:5px;line-height:1.5}
-  .modal-foot{padding:13px 22px;border-top:1px solid var(--rule);display:flex;gap:8px;align-items:center;justify-content:flex-end;background:rgba(255,255,255,.012)}
+  .modal-foot{padding:13px 22px;border-top:1px solid var(--rule);display:flex;gap:8px;align-items:center;justify-content:flex-end;background:rgba(255,255,255,.012);flex:none}
+  /* 变更申请单：模板下载 / 上传回填 / 附件（仅新建弹框使用，不影响通用 modal-head） */
+  .modal-head.with-tools{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .modal-head.with-tools .mh-main{min-width:0;flex:1 1 300px}
+  .modal-head.with-tools .mh-tools{display:flex;gap:6px;flex:none}
+  .form-attach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-basis:100%;margin-top:2px;padding:7px 9px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,255,255,.02);font-size:10.5px}
+  .form-attach .fa-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid var(--rule-strong);border-radius:3px;color:#A9C4DD;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .form-attach .fa-msg{flex:1 1 180px;color:var(--muted);line-height:1.5}
   .modal .checkline{margin-top:2px;padding-bottom:0}
   .modal .checkline span{font-size:11px}
 
@@ -801,6 +851,10 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 8 12 12 15 14"/></svg>
           待我审批 <b class="pcnt zero" id="pendingCount">0</b>
         </button>
+        <button class="tab" data-view="pmreview" data-roles="product,admin">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>
+          待我评审 <b class="pcnt zero" id="pmReviewCount">0</b>
+        </button>
       </div>
 
       <div class="nav-group">
@@ -809,37 +863,41 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.8-7 9-4.1-1.2-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
           受理判定
         </button>
-        <button class="tab" data-view="metrics" data-roles="viewer,manager,admin">
+        <button class="tab" data-view="metrics" data-roles="viewer,manager,product,admin">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line x1="4" y1="20" x2="4" y2="12"/><line x1="10" y1="20" x2="10" y2="6"/><line x1="16" y1="20" x2="16" y2="10"/><line x1="21" y1="20" x2="21" y2="4"/></svg>
           度量看板
         </button>
       </div>
 
-      <div class="nav-group" data-roles="viewer,manager,admin">
+      <div class="nav-group" data-roles="viewer,manager,product,admin">
         <span class="nav-label">项目与数据</span>
-        <button class="tab" data-view="projects" data-roles="viewer,manager,admin">
+        <button class="tab" data-view="projects" data-roles="viewer,manager,product,admin">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
           项目管理
         </button>
-        <button class="tab" data-view="params" data-roles="viewer,manager,admin">
+        <button class="tab" data-view="params" data-roles="viewer,manager,product,admin">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="7" cy="18" r="2"/></svg>
           参数配置
         </button>
-        <button class="tab sub" data-view="entrymap" data-roles="viewer,manager,admin">
+        <button class="tab sub" data-view="entrymap" data-roles="viewer,manager,product,admin">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 4v7a4 4 0 004 4h7"/><circle cx="18" cy="15" r="2"/></svg>
           分册映射
+        </button>
+        <button class="tab sub" data-view="tmpl" data-roles="manager,product,admin">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/></svg>
+          模板管理
         </button>
       </div>
 
       <div class="nav-group">
         <span class="nav-label">帮助</span>
-        <button class="tab" data-view="terms" data-roles="manager,admin">
+        <button class="tab" data-view="terms" data-roles="manager,product,admin">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 5.5v15"/><path d="M8 7.5h7M8 11h5"/></svg>
           术语说明
         </button>
       </div>
 
-      <div class="nav-group" data-roles="manager,admin">
+      <div class="nav-group" data-roles="manager,product,admin">
         <span class="nav-label">账户管理</span>
         <button class="tab" data-view="users">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v5"/><path d="M22 10.5h-5"/></svg>
@@ -920,7 +978,13 @@
   <section id="view-table" class="view hidden">
     <div class="panel">
       <div class="panel-head">
-        <h3>变更台账</h3>
+        <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+          <h3>变更台账</h3>
+          <div class="ledger-tabs" id="ledgerTabs">
+            <button data-ledger="todo" class="active">待办 <span class="lt-num" id="ledgerTodoNum">0</span></button>
+            <button data-ledger="done">已办 <span class="lt-num" id="ledgerDoneNum">0</span></button>
+          </div>
+        </div>
         <span class="ph-right">
           <span class="hint" id="tableHint"></span>
           <button class="btn ghost sm" id="btnExport">
@@ -985,7 +1049,7 @@
         <h3>参数配置</h3>
         <p>把各阶段的受理窗口、受理方式、决策时限与本期规则沉淀为统一参数；维护所属分册 / 模块及其对应的基线条目，新建变更时按分册联动展示。初始化参数带「默认」标记，删除后可通过「恢复默认参数」找回；自定义项可编辑、删除，改动实时同步到 Supabase。需求经理可通过「下载模板」获取标准格式，整理后用「批量导入」一次维护多个参数项，或用「导出参数」备份当前配置。</p>
       </div>
-      <button class="btn ghost" id="btnParamReset" data-roles="manager,admin">恢复默认参数</button>
+      <button class="btn ghost" id="btnParamReset" data-roles="manager,product,admin">恢复默认参数</button>
     </div>
     <div class="sub-tools">
       <div class="search">
@@ -994,12 +1058,12 @@
       </div>
       <span class="tcount" id="paramCount"></span>
       <button class="btn ghost sm" id="paramClear">清除</button>
-      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;" data-roles="manager,admin">
+      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;" data-roles="manager,product,admin">
         <button class="btn ghost sm" id="paramTpl">下载模板</button>
         <button class="btn ghost sm" id="paramExport">导出参数</button>
         <button class="btn accent sm" id="paramImport">批量导入</button>
       </span>
-      <input type="file" id="paramFile" accept=".xlsx,.csv" style="display:none" data-roles="manager,admin" />
+      <input type="file" id="paramFile" accept=".xlsx,.csv" style="display:none" data-roles="manager,product,admin" />
     </div>
     <div class="param-grid" id="paramGrid"></div>
 
@@ -1027,7 +1091,7 @@
           <span class="hint" id="emHint"></span>
           <button class="btn ghost sm" id="emTpl">下载模板</button>
           <button class="btn ghost sm" id="emExport">导出映射</button>
-          <button class="btn accent sm" id="emImport" data-roles="manager,admin">导入 Excel</button>
+          <button class="btn accent sm" id="emImport" data-roles="manager,product,admin">导入 Excel</button>
         </span>
       </div>
       <div class="pad">
@@ -1038,8 +1102,8 @@
           </div>
           <span class="tcount" id="emCount"></span>
           <span style="margin-left:auto;display:flex;gap:8px;">
-            <button class="btn ghost sm" id="emAdd" data-roles="manager,admin">新增条目</button>
-            <button class="btn ghost sm" id="emDelSel" data-roles="manager,admin">删除所选</button>
+            <button class="btn ghost sm" id="emAdd" data-roles="manager,product,admin">新增条目</button>
+            <button class="btn ghost sm" id="emDelSel" data-roles="manager,product,admin">删除所选</button>
           </span>
         </div>
         <div class="emap-wrap">
@@ -1048,7 +1112,7 @@
             <div class="emap-scroll">
               <table class="tbl" id="emTable">
                 <thead><tr>
-                  <th style="width:34px;"><input type="checkbox" class="emap-ck" id="emAll" data-roles="manager,admin" /></th>
+                  <th style="width:34px;"><input type="checkbox" class="emap-ck" id="emAll" data-roles="manager,product,admin" /></th>
                   <th style="width:150px;">所属分册</th>
                   <th style="width:130px;">条目编码</th>
                   <th>条目名称</th>
@@ -1062,6 +1126,38 @@
           </div>
         </div>
         <input type="file" id="emFile" accept=".xlsx,.csv" style="display:none" />
+      </div>
+    </div>
+  </section>
+
+  <section id="view-tmpl" class="view hidden">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>变更申请单模板</h3>
+        <span class="ph-right">
+          <span class="hint" id="tmplHint"></span>
+          <button class="btn ghost sm" id="tmplDownload">下载模板</button>
+          <button class="btn ghost sm" id="tmplReset" data-roles="manager,product,admin">恢复默认</button>
+          <button class="btn accent sm" id="tmplAdd" data-roles="manager,product,admin">新增字段</button>
+        </span>
+      </div>
+      <div class="pad" style="padding-top:10px;">
+        <div style="font-size:11.5px;line-height:1.8;color:#7C8FA2;margin-bottom:10px;">
+          维护「提出变更申请」弹框与申请单 Excel 模板的字段：可调整字段名称、控件类型与示例值，支持新增、编辑、删除与排序；内置字段删除后可通过「恢复默认」找回。配置保存后立即生效于新建表单、模板下载与申请单回填；自定义字段填写值随变更单保存，并在详情与台账导出中展示。
+        </div>
+        <div class="emap-scroll" style="max-height:calc(100vh - 300px);">
+          <table class="tbl" id="tmplTable">
+            <thead><tr>
+              <th style="width:56px;">顺序</th>
+              <th style="width:220px;">字段名称</th>
+              <th style="width:96px;">控件类型</th>
+              <th>示例值 / 下拉选项</th>
+              <th style="width:64px;">来源</th>
+              <th style="width:180px;">操作</th>
+            </tr></thead>
+            <tbody id="tmplBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -1222,7 +1318,7 @@
         <h3>多项目并行跟进</h3>
         <p>每个项目独立维护需求基线、所处阶段与阶段参数；切换项目后，看板、台账、受理判定与度量只统计该项目的数据。</p>
       </div>
-      <button class="btn accent" id="btnNewProject" data-roles="manager,admin">+ 新建项目</button>
+      <button class="btn accent" id="btnNewProject" data-roles="manager,product,admin">+ 新建项目</button>
     </div>
     <div class="proj-grid" id="projGrid"></div>
     <div class="panel">
@@ -1242,7 +1338,7 @@
         <div class="bars" id="gradeBars"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>状态分布</h3><span class="hint">当前在册变更 · 分析中/分析完成计入已受理</span></div>
+        <div class="panel-head"><h3>状态分布</h3><span class="hint">不含草稿 · 分析中/分析完成计入已受理</span></div>
         <div class="bars" id="statusBars"></div>
       </div>
     </div>
@@ -1299,6 +1395,8 @@ const STATUSES = [
   { key:'analysis_done', label:'分析完成', color:'#7FC8FF', bg:'rgba(46,144,250,.12)', gate:0 },
   { key:'review',        label:'待评审',   color:'#FF8B80', bg:'rgba(240,68,56,.16)',   gate:1 },
   { key:'approved',      label:'已批准',   color:'#5FE0B0', bg:'rgba(46,204,143,.14)',  gate:2 },
+  { key:'pre_review',    label:'待产品评审', color:'#B49CFF', bg:'rgba(139,92,246,.14)',  gate:2 },
+  { key:'reviewed',      label:'已评审',   color:'#7DD3FC', bg:'rgba(125,211,252,.12)',  gate:2 },
   { key:'rejected',      label:'已否决',   color:'#9AA7B4', bg:'rgba(148,163,184,.1)',  gate:2 },
   { key:'building',      label:'实施中',   color:'#55D8E8', bg:'rgba(34,211,238,.14)',  gate:2 },
   { key:'verified',      label:'已验证',   color:'#7FE3BC', bg:'rgba(46,204,143,.12)',  gate:3 },
@@ -1307,7 +1405,7 @@ const STATUSES = [
 
 // 看板/筛选器实际展示的状态列 = STATUSES 与 paramLib.status 取交集
 // （参数库可删实施中/已验证/已关闭这类后置阶段；草稿/待评审/已批准/已否决为评审流程必显）
-const STATUS_MUST_HAVE = ['draft','returned','review','approved','rejected','accepted','analyzing','analysis_done'];
+const STATUS_MUST_HAVE = ['draft','returned','review','approved','rejected','accepted','analyzing','analysis_done','pre_review','reviewed'];
 function displayStatuses(){
   const configuredLabels = paramLib.status && paramLib.status.length ? paramLib.status : STATUSES.map(s => s.label);
   return STATUSES.filter(s => STATUS_MUST_HAVE.includes(s.key) || configuredLabels.includes(s.label));
@@ -1334,6 +1432,20 @@ const MATERIALS = [
   { key:'regress',  name:'回归范围说明',     A:'必需', B:'必需', C:'必需', D:'免', q:'哪些已测功能必须重测，测试是否签字' },
   { key:'rollback', name:'上线与回退方案',   A:'必需', B:'必需', C:'说明', D:'免', q:'如何发布、失败如何回退、数据如何回滚' },
   { key:'alt',      name:'替代方案比较',     A:'必需', B:'建议', C:'免',   D:'免', q:'能否降级实现、延期到下版、用配置解决' }
+];
+
+/* 五维影响分析简表：分析闸需逐维回答的要点，供详情抽屉「查看简表」引用 */
+const IMPACT_DIMS = [
+  { key:'biz',  name:'业务影响', icon:'业', color:'#2E90FA',
+    points:['受影响的业务流程、岗位与操作手册','业务制度 / 操作规程是否同步调整','对客户、账户、账务处理的直接影响','业务验收人及验收口径'] },
+  { key:'tech', name:'技术影响', icon:'技', color:'#7C5CFF',
+    points:['涉及的系统、接口与调用链路','数据库表 / 字段 / 批处理是否变更','性能、并发与容量影响评估','与基线条目的差异定位'] },
+  { key:'test', name:'测试影响', icon:'测', color:'#22B8A6',
+    points:['必须重测的已测功能范围','新增测试场景与用例设计','测试签字责任人','回归工作量（人天）与提测时间'] },
+  { key:'data', name:'数据影响', icon:'数', color:'#F5A524',
+    points:['历史数据迁移 / 补录需求','数据口径与报表统计是否变化','数据回滚方案及演练结论','数据一致性校验方式与责任方'] },
+  { key:'comp', name:'合规影响', icon:'规', color:'#F26D8B',
+    points:['监管文号 / 制度条款依据','是否需监管报备或上级审批','审计留痕是否满足要求','是否涉及客户信息与资金安全'] }
 ];
 
 const Q7 = [
@@ -1412,6 +1524,17 @@ create table if not exists change_requests (
   retries int default 0,
   materials jsonb default '[]'::jsonb,
   history jsonb default '[]'::jsonb,
+  custom jsonb default '{}'::jsonb,
+  review_submitted_at timestamptz,
+  review_submitter text,
+  reviewer_id uuid,
+  reviewer_name text,
+  reviewed_at timestamptz,
+  review_conclusion text,
+  review_minutes text,
+  review_staff text,
+  review_todos jsonb default '[]'::jsonb,
+  review_meta jsonb default '{}'::jsonb,
   created_at timestamptz default now()
 );
 
@@ -1456,7 +1579,7 @@ grant select, insert, update, delete on table public.param_options to authentica
 create table if not exists profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
-  role text not null default 'analyst' check (role in ('viewer','analyst','manager','admin')),
+  role text not null default 'analyst' check (role in ('viewer','analyst','manager','product','admin')),
   created_at timestamptz default now()
 );
 
@@ -1523,12 +1646,63 @@ alter table change_requests add column if not exists approval_note  text;
 alter table profiles drop constraint if exists profiles_role_check;
 -- 先把历史取值归一（editor 及任何非法值 → analyst），数据干净后再加约束
 update profiles set role = 'analyst'
-  where role is null or role not in ('viewer','analyst','manager','admin');
+  where role is null or role not in ('viewer','analyst','manager','product','admin');
 -- 指定审批人（把邮箱换成真实的需求经理账号）
 -- update profiles set role = 'manager' where email = 'manager@company.com';
 alter table profiles add constraint profiles_role_check
-  check (role in ('viewer','analyst','manager','admin'));
-alter table profiles alter column role set default 'analyst';`;
+  check (role in ('viewer','analyst','manager','product','admin'));
+alter table profiles alter column role set default 'analyst';
+
+-- ============ 并发安全变更单号：计数器表 + 原子取号 RPC ============
+-- 解决多用户同时提交时各自按本地最大流水号+1算出同一编号的问题。
+-- 计数器按「项目代号 + 年份」独立计数，首次取号自动以现有单据最大流水号为起点。
+create table if not exists code_counters (
+  prefix text not null,
+  year   int  not null,
+  next_no int not null default 1,
+  primary key (prefix, year)
+);
+alter table code_counters enable row level security;
+grant usage on schema public to authenticated;
+grant select, insert, update on table public.code_counters to authenticated;
+revoke delete on table public.code_counters from authenticated;
+
+create or replace function next_change_code(p_prefix text, p_year int)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $fn$
+declare
+  v_no int;
+begin
+  insert into code_counters(prefix, year, next_no)
+  select p_prefix, p_year,
+         coalesce(max(substring(c.code from '(\\d{4})$')::int), 0) + 1
+  from change_requests c
+  where c.code like p_prefix || '-' || p_year::text || '-%'
+  on conflict (prefix, year) do update
+    set next_no = code_counters.next_no + 1
+  returning next_no into v_no;
+
+  return p_prefix || '-' || p_year::text || '-' || lpad(v_no::text, 4, '0');
+end;
+$fn$;
+
+revoke all on function next_change_code(text, int) from public;
+grant execute on function next_change_code(text, int) to authenticated;
+
+-- 可选防线：code 全局唯一索引。若历史数据已有重复编号会创建失败，
+-- 此处用 DO 块兜底为 NOTICE，不中断其余脚本执行。
+do $idx$
+begin
+  create unique index if not exists change_requests_code_uidx on change_requests(code);
+exception when others then
+  raise notice '跳过 code 唯一索引（可能存在历史重复编号）：%', sqlerrm;
+end;
+$idx$;
+
+notify pgrst, 'reload schema';`;
 
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -1536,7 +1710,7 @@ const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp
 const statusOf = k => STATUSES.find(s => s.key === k) || { key:k, label:k || '草稿', color:'#94A3B8', bg:'rgba(148,163,184,.12)', gate:0 };
 const gradeOf = k => GRADES[k] || GRADES.C;
 const todayISO = () => { const d = new Date(); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
-const stampNow = () => { const d = new Date(); const p = n => String(n).padStart(2, '0'); return todayISO() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+const stampNow = () => { const d = new Date(); const p = n => String(n).padStart(2, '0'); return todayISO() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); };
 const daysSince = d => !d ? 0 : Math.max(0, Math.round((new Date(todayISO()) - new Date(d + 'T00:00:00')) / 86400000));
 const fmtPct = v => (Math.round(v * 10) / 10) + '%';
 const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
@@ -1610,9 +1784,9 @@ function normalizeHistory(history){
       const m = txt.match(/^状态流转：(\S+?) → (\S+?)(?:[（·]|$)/);
       if (m && !VALID_HISTORY_MOVES.has(m[1] + '→' + m[2])) return;
     }
-    // 同一分钟内内容完全相同的条目视为重复提交，只保留一条
-    const key = txt + '|' + h.t.slice(0, 16);
-    if (out.some(o => (o.txt + '|' + o.t.slice(0, 16)) === key)) return;
+    // 仅同一秒且内容完全相同的条目才视为重复提交（旧版分钟级去重会误删同分钟的合法操作）
+    const key = txt + '|' + h.t;
+    if (out.some(o => (o.txt + '|' + o.t) === key)) return;
     out.push({ t:h.t, txt });
   });
   return out;
@@ -1631,6 +1805,12 @@ function normalizeCR(it){
   }
   it.retries = Number(it.retries) || 0;
   it.effort = Number(it.effort) || 0;
+  // 模板管理自定义字段：键为字段名、值为填写内容；历史数据/异常数据兜底为空对象
+  it.custom = (it.custom && typeof it.custom === 'object' && !Array.isArray(it.custom)) ? it.custom : {};
+  // 产品评审字段兜底
+  it.reviewTodos = Array.isArray(it.reviewTodos) ? it.reviewTodos : [];
+  // 结构化评审纪要（轮次/方式/附加条件/意见汇总/下次评审日期/会签意见），历史数据兜底为空对象
+  it.reviewMeta = (it.reviewMeta && typeof it.reviewMeta === 'object' && !Array.isArray(it.reviewMeta)) ? it.reviewMeta : {};
   return it;
 }
 
@@ -1668,6 +1848,7 @@ const PARAM_DEFS = [
   { key:'ctype', name:'变更类型', ph:'例如：修改', defaults:TYPE_DEFAULTS },
   { key:'grade', name:'变更等级', ph:'例如：A', defaults:GRADE_DEFAULTS },
   { key:'whitelist', name:'破例类型', ph:'例如：资金与账务安全', defaults:WHITELIST.slice() },
+  { key:'stage', name:'项目阶段', ph:'例如：S1', defaults:STAGE_KEYS.slice() },
   { key:'status', name:'初始状态', ph:'例如：草稿', defaults:STATUSES.map(s => s.label) },
   { key:'entry', name:'基线条目映射', hidden:true, defaults:ENTRY_MAP_DEFAULTS }
 ];
@@ -1747,10 +1928,22 @@ async function loadCloudParams(){
   });
   const missing = PARAM_DEFS.filter(d => !o[d.key].length);
   missing.forEach(d => { o[d.key] = defaultParamLib()[d.key].slice(); });
+  // 变更申请单模板字段（key=crform，整份 JSON 单行存储）
+  const cfRow = rows.find(r => r.key === CRFORM_CLOUD_KEY);
+  if (cfRow){
+    try{
+      const arr = JSON.parse(cfRow.value);
+      if (Array.isArray(arr) && arr.length){
+        CR_FORM_FIELDS = arr;
+        crFormSaveLocal();
+      }
+    }catch(e){}
+  }
   paramLib = normalizeParamLib(o);
   saveParamLib();
   if (missing.length) await seedCloudParams();
   if (currentView === 'params') renderParams();
+  if (currentView === 'tmpl') renderTmplPage();
 }
 
 async function seedCloudParams(){
@@ -1784,7 +1977,8 @@ function cloudParamDelete(key, value){
 async function cloudParamReset(){
   if (dbMode !== 'cloud' || !sb) return;
   setSync('syncing');
-  const del = await sb.from(TB_PARAM).delete().neq('key', '__none__');
+  // 恢复默认参数仅重置码值参数，不动变更申请单模板配置（key=crform）
+  const del = await sb.from(TB_PARAM).delete().neq('key', '__none__').neq('key', CRFORM_CLOUD_KEY);
   if (del.error){ setSync('error', '参数重置失败：' + del.error.message); return; }
   try{
     await seedCloudParams();
@@ -1823,6 +2017,20 @@ let projectStage = 'S1';
 let baseline = '';
 let currentView = 'board';
 let filterGrade = '', filterStatus = '', searchText = '';
+// 变更台账子页签：todo=待办（尚未提交审批：草稿/退回/已受理/分析中/分析完成）；done=已办（已提交审批进入评审及之后）
+let ledgerTab = 'todo';
+const LEDGER_TODO = ['draft','returned','accepted','analyzing','analysis_done'];
+const LEDGER_DONE = ['review','approved','pre_review','reviewed','rejected','building','verified','closed'];
+/* 需求经理/产品经理台账「已办」口径：待评审（review，需求经理审批）由经理在「待我审批」处理；
+   待产品评审（pre_review）由产品经理在「待我评审」处理；两者均不出现在对方台账里 */
+const MANAGER_LEDGER_DONE = ['approved','pre_review','reviewed','rejected','building','verified','closed'];
+/* 台账口径函数：在 MANAGER_LEDGER_DONE 基础上按角色收敛——
+   产品经理剔除 pre_review（待我评审菜单处理，台账不重复展示）；需求经理保留 pre_review 仅作轨迹查看 */
+function managerLedgerScope(it){
+  if (!MANAGER_LEDGER_DONE.includes(it.status)) return false;
+  if (myRole === 'product' && it.status === 'pre_review') return false;
+  return true;
+}
 let scopePending = false;
 let adm = { grade:'A', stage:'S1', whitelist:false, emergency:false };
 let openId = null;
@@ -1856,7 +2064,13 @@ const rowToCR = r => ({
   decidedAt:r.decided_at || '', retries:r.retries, materials:r.materials, history:r.history, created_at:r.created_at,
   submitterId:r.submitter_id || '', submitterName:r.submitter_name || '', submitterMail:r.submitter_mail || '',
   submittedAt:r.submitted_at || '', assigneeId:r.assignee_id || '', assigneeName:r.assignee_name || '', assigneeMail:r.assignee_mail || '',
-  approverName:r.approver_name || '', approvedAt:r.approved_at || '', approvalNote:r.approval_note || ''
+  approverName:r.approver_name || '', approvedAt:r.approved_at || '', approvalNote:r.approval_note || '',
+  reviewSubmittedAt:r.review_submitted_at || '', reviewSubmitter:r.review_submitter || '',
+  reviewerId:r.reviewer_id || '', reviewerName:r.reviewer_name || '', reviewedAt:r.reviewed_at || '',
+  reviewConclusion:r.review_conclusion || '', reviewMinutes:r.review_minutes || '', reviewStaff:r.review_staff || '',
+  reviewTodos:Array.isArray(r.review_todos) ? r.review_todos : [],
+  reviewMeta:(r.review_meta && typeof r.review_meta === 'object' && !Array.isArray(r.review_meta)) ? r.review_meta : {},
+  custom:(r.custom && typeof r.custom === 'object' && !Array.isArray(r.custom)) ? r.custom : {}
 });
 const rowFromCR = it => ({
   id:it.id, project_id:it.project_id, code:it.code, title:it.title, grade:it.grade, type:it.type,
@@ -1867,10 +2081,16 @@ const rowFromCR = it => ({
   conclusion:it.conclusion || '', 'condition':it.condition || '', verifier:it.verifier || '',
   decided_at:it.decidedAt || null, retries:it.retries || 0,
   materials:it.materials || [], history:it.history || [],
+  custom:(it.custom && typeof it.custom === 'object' && !Array.isArray(it.custom)) ? it.custom : {},
   submitter_id:it.submitterId || null, submitter_name:it.submitterName || '', submitter_mail:it.submitterMail || '',
   submitted_at:it.submittedAt || null, assignee_id:it.assigneeId || null, assignee_name:it.assigneeName || '', assignee_mail:it.assigneeMail || '',
   approver_name:it.approverName || '', approved_at:it.approvedAt || null,
-  approval_note:it.approvalNote || ''
+  approval_note:it.approvalNote || '',
+  review_submitted_at:it.reviewSubmittedAt || null, review_submitter:it.reviewSubmitter || '',
+  reviewer_id:it.reviewerId || null, reviewer_name:it.reviewerName || '', reviewed_at:it.reviewedAt || null,
+  review_conclusion:it.reviewConclusion || '', review_minutes:it.reviewMinutes || '', review_staff:it.reviewStaff || '',
+  review_todos:Array.isArray(it.reviewTodos) ? it.reviewTodos : [],
+  review_meta:(it.reviewMeta && typeof it.reviewMeta === 'object' && !Array.isArray(it.reviewMeta)) ? it.reviewMeta : {}
 });
 
 function setSync(state, msg){
@@ -1969,11 +2189,9 @@ function restoreLocalBackup(){
   }catch(e){ return 0; }
 }
 
-/* ---------- 演示数据：20 条变更，按最新状态机均匀铺开（首次加载自动填充一次） ----------
-   口径：草稿 3 / 退回 2 / 已受理（含分析中、分析完成）3 / 待评审 2 / 已批准 2 /
-        已否决 2 / 实施中 2 / 已验证 2 / 已关闭 2 = 20 条
+/* ---------- 历史示例数据清理：加载时静默清除，不再自动生成 ----------
+   用户要求不再使用示例数据：保留标题清单仅用于识别并清除历史存量（本地 + 云端）。
    -------------------------------------------------------------------------------- */
-const DEMO_SEED_LS = 'cr-demo-seeded-20-v1';
 const DEMO_TITLES = [
   '授信额度测算规则调整','合同签订流程增加电子签章校验','放款通知书模板字段补充','贷后预警阈值调整',
   '客户信息维护增加证件有效期校验','监管报表口径变更（2026 版）','核心接口超时重试机制优化','还款计划展示文案修正',
@@ -1981,81 +2199,17 @@ const DEMO_TITLES = [
   '移动端首页菜单顺序调整','风险等级标签颜色统一','客户号生成规则变更','对账单下载接口性能优化',
   '白名单例外事项登记流程补充','特殊时期放款窗口临时延长','历史数据迁移后的状态校准','年度审计字段留痕补齐'
 ];
-const DEMO_STATUSES = [
-  'draft','draft','draft',
-  'returned','returned',
-  'accepted','analyzing','analysis_done',
-  'review','review',
-  'approved','approved',
-  'rejected','rejected',
-  'building','building',
-  'verified','verified',
-  'closed','closed'
-];
-
-function maybeSeedDemoItems(){
-  if (!project()) return [];
-  let done = false;
-  try{ done = localStorage.getItem(DEMO_SEED_LS) === '1'; }catch(e){}
-  if (done) return [];
-  // 换浏览器登录同一云端时避免重复填充：以演示标题是否现存作为第二道判重
-  if (ALL_ITEMS.some(it => DEMO_TITLES.indexOf(it.title) >= 0)){
-    try{ localStorage.setItem(DEMO_SEED_LS, '1'); }catch(e){}
-    return [];
-  }
-  const base = todayISO();
-  const shiftDate = days => { const d = new Date(base + 'T00:00:00'); d.setDate(d.getDate() + days); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
-  const prefix = (project().code || 'CR-XD').toUpperCase();
-  const year = new Date().getFullYear();
-  const re = new RegExp('^' + prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-' + year + '-(\\d{4})$');
-  let max = 0;
-  ALL_ITEMS.forEach(it => { const m = String(it.code || '').match(re); if (m) max = Math.max(max, Number(m[1])); });
-  const grades = ['A','B','C','D','E'];
-  const types = ['修改','新增','删除','降级'];
-  const orgs = ['授信管理部·张伟','风险管理部·李娜','法律合规部·王强','科技开发部·陈晨','运营管理部·刘洋','信贷审批部·赵敏'];
-  const entries = ['授信额度调整','合同签订流程','放款通知书模板','贷后预警规则','客户信息维护'];
-  const systems = ['核心系统｜信贷平台','信贷平台｜影像平台','核心系统｜监管报送','统一门户｜信贷平台'];
-  const releases = (paramLib.release && paramLib.release.length) ? paramLib.release : ['本版本'];
-  const creatorId = (currentUser && currentUser.id) || '00000000-0000-4000-8000-000000000001';
-  const creatorName = currentName() || '演示分析师';
-  const creatorMail = (currentUser && currentUser.email) || 'demo@example.com';
-
-  const rows = DEMO_STATUSES.map((status, i) => {
-    const grade = grades[i % grades.length];
-    const created = shiftDate(-(1 + i % 14));
-    const submitted = (status === 'draft' || status === 'returned') ? '' : created + ' 10:30';
-    const decided = ['approved','rejected','building','verified','closed'].includes(status)
-      ? shiftDate(-(i % 5)) + ' 16:20' : '';
-    const passed = status !== 'rejected';
-    const conclusion = decided ? (passed ? '通过' : '不予通过') : '';
-    const needApproval = ['review','approved','rejected','building','verified','closed'].includes(status);
-    const analyzed = ['analysis_done','review','approved','rejected','building','verified','closed'].includes(status);
-    const hist = [{ t:created, txt:'提出变更申请，进入受理队列' }];
-    if (submitted) hist.push({ t:submitted, txt:'提交受理，进入影响分析' });
-    if (analyzed) hist.push({ t:submitted, txt:'完成影响分析，材料齐备' });
-    if (needApproval) hist.push({ t:submitted, txt:'提交需求经理审批' });
-    if (decided) hist.push({ t:decided, txt:'评审结论：' + conclusion });
-    return normalizeCR({
-      id:uid(), project_id:currentProjectId, code:prefix + '-' + year + '-' + String(max + i + 1).padStart(4,'0'),
-      title:DEMO_TITLES[i], grade, type:types[i % types.length], requester:orgs[i % orgs.length],
-      entry:entries[i % entries.length], volume:VOLUME_DEFAULTS[i % VOLUME_DEFAULTS.length],
-      systems:systems[i % systems.length], effort:1 + (i % 9), status, stage:projectStage, created,
-      target:shiftDate(7 + (i % 21)), release:releases[i % releases.length],
-      basis:grade === 'A' ? '监管要求 / 资金安全' : '业务需求评审纪要',
-      bgNow:'现行流程按既有规则执行', bgImpact:'调整后相关流程节点与报表口径同步更新',
-      whitelist:i % 6 === 0, wlCat:i % 6 === 0 ? '监管强制' : '', emergency:i === 4,
-      conclusion, condition:'', verifier:decided ? '测试负责人' : '', decidedAt:decided, retries:i % 3 === 0 ? 1 : 0,
-      materials:null, history:hist,
-      submitterId:creatorId, submitterName:creatorName, submitterMail:creatorMail, submittedAt:submitted,
-      assigneeId:needApproval ? ((currentUser && currentUser.id) || '') : '',
-      assigneeName:needApproval ? '王经理' : '', assigneeMail:needApproval ? 'manager@example.com' : '',
-      approverName:decided ? '王经理' : '', approvedAt:decided,
-      approvalNote:decided ? (passed ? '同意按计划实施' : '材料不充分，补充后重新提交') : ''
-    });
-  });
-  ALL_ITEMS = ALL_ITEMS.concat(rows);
-  try{ localStorage.setItem(DEMO_SEED_LS, '1'); }catch(e){}
-  return rows;
+function purgeDemoItems(){
+  // 不再生成示例数据；仅按标题识别并清除历史演示数据（本地内存 + localStorage + 云端）
+  if (!DEMO_TITLES.length) return [];
+  const hit = ALL_ITEMS.filter(it => DEMO_TITLES.indexOf(it.title) >= 0);
+  if (!hit.length) return [];
+  const ids = hit.map(it => it.id);
+  ALL_ITEMS = ALL_ITEMS.filter(it => ids.indexOf(it.id) < 0);
+  items = items.filter(it => ids.indexOf(it.id) < 0);
+  // 云端删除：按 id 逐条删除（无权限/未登录时静默跳过，SQL 兜底仍可删除）
+  if (canEdit()) ids.forEach(id => syncDeleteRow(TB_CR, id));
+  return hit;
 }
 
 async function loadData(){
@@ -2118,9 +2272,12 @@ async function loadData(){
   }
   if (!projects.some(p => p.id === currentProjectId)) currentProjectId = projects[0] ? projects[0].id : '';
   applyProject();
-  const seeded = maybeSeedDemoItems();
+  // 不再生成示例数据：加载时静默清除历史演示数据（本地 + 云端）
+  purgeDemoItems();
+  // 存量重复编号修复（如截图中的两条 CR-XD-2026-0001）：保留最早一条，其余改号后回写云端
+  const deduped = dedupeExistingCodes();
   saveLocal();
-  if (seeded.length) syncRows(TB_CR, seeded.map(rowFromCR));
+  if (deduped.length) syncRows(TB_CR, deduped.map(rowFromCR));
   // 轨迹清洗结果回写云端，避免下次登录又读到旧版错误记录
   const histFixed = ALL_ITEMS.filter(it => it.__histFixed);
   if (histFixed.length){
@@ -2147,8 +2304,9 @@ function syncRows(table, rows){
     // 通用：任何列缺失时，给出正确类型的补列 SQL，避免只显示晦涩的 schema cache 报错
     const m = res.error.message || '';
     const col = (m.match(/Could not find the ['"]?(\w+)['"]? column/i) || m.match(/column\s+\w+\.(\w+)\s+does not exist/i) || [])[1];
-    const CR_COL_TYPES = { submitter_id:'uuid', assignee_id:'uuid', submitted_at:'timestamptz', approved_at:'timestamptz',
-      decided_at:'date', created:'date', target:'date', retries:'int', effort:'numeric', whitelist:'boolean', emergency:'boolean' };
+    const CR_COL_TYPES = { submitter_id:'uuid', assignee_id:'uuid', reviewer_id:'uuid', submitted_at:'timestamptz', approved_at:'timestamptz',
+      review_submitted_at:'timestamptz', reviewed_at:'timestamptz', review_todos:'jsonb', review_meta:'jsonb',
+      decided_at:'date', created:'date', target:'date', retries:'int', effort:'numeric', whitelist:'boolean', emergency:'boolean', custom:'jsonb' };
     if (col && table === TB_CR){
       const typ = CR_COL_TYPES[col] || 'text';
       setSync('error', '云端缺少列「' + col + '」，本次变更已存本机但未写入云端。请在 SQL Editor 执行：alter table change_requests add column if not exists ' + col + ' ' + typ + '; 然后点「重试连接」。');
@@ -2253,12 +2411,19 @@ function changeRate(){
 function filteredItems(){
   const q = searchText.trim().toLowerCase();
   const me = currentUser && currentUser.id;
-  const isPending = currentView === 'pending';
+  const isPMReview = currentView === 'pmreview';
+  // 待我审批（pending）与待我评审（pmreview）同属「只看本节点待办」的过滤分支：
+  // pending → status=review 且指派给我；pmreview → status=pre_review（全员可见，不指派）
+  const isPending = currentView === 'pending' || isPMReview;
+  // 变更台账仅展示「左侧所选项目阶段」的变更；看板统计、待我审批不受影响。
+  // 导出 Excel 在台账页触发，同样跟随该口径（所见即所得）。
+  const stageScoped = currentView === 'table';
   return items.filter(it =>
-    (!isPending || (it.status === 'review' && it.assigneeId === me)) &&
+    (!isPending || (isPMReview ? it.status === 'pre_review' : (it.status === 'review' && it.assigneeId === me))) &&
+    (!stageScoped || it.stage === projectStage) &&
     (!filterGrade || it.grade === filterGrade) &&
     (!filterStatus || it.status === filterStatus) &&
-    (!q || (it.code + ' ' + it.title + ' ' + it.requester + ' ' + fmtMulti(it.entry) + ' ' + fmtMulti(it.systems) + ' ' + (it.release || '')).toLowerCase().includes(q))
+    (!q || (it.code + ' ' + it.title + ' ' + it.requester + ' ' + fmtMulti(it.volume) + ' ' + fmtMulti(it.entry) + ' ' + fmtMulti(it.systems) + ' ' + (it.release || '')).toLowerCase().includes(q))
   );
 }
 
@@ -2315,18 +2480,73 @@ function renderBoard(){
 }
 
 function renderTable(){
-  const isPending = currentView === 'pending';
+  const isPMReview = currentView === 'pmreview';
+  const isPending = currentView === 'pending' || isPMReview;
+  // 需求经理只看「已提交审批」的变更：未提交审批数据（草稿/退回/受理/分析中/分析完成）对其不可见。
+  // 因此强制落在「已办」页签，且数据源只保留已审批之后的数据。
+  const mgrOnlySubmitted = (myRole === 'manager' || myRole === 'product') && !isPending;
+  if (mgrOnlySubmitted && ledgerTab !== 'done') ledgerTab = 'done';
   const baseCols = ['CR 编号','变更主题','等级','类型','提出方 / 条线','关联基线条目','状态','提交人','提交时间','审批层级','工作量','评审结论','提出日期'];
-  const cols = isPending && canApprove() ? baseCols.concat(['操作']) : baseCols;
-  $('#thead').innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
-  const data = filteredItems().slice().sort((a, b) => b.code.localeCompare(a.code));
+  // 操作列：待我审批保留「审批/详情」；变更台账统一显示「撤回」按钮（按权限置灰）
+  const cols = (isPending && canApprove()) || !isPending ? baseCols.concat(['操作']) : baseCols;
+  $('#thead').innerHTML = '<tr>' + cols.map(c => `<th${c === '操作' ? ' class="col-action"' : ''}>${c}</th>`).join('') + '</tr>';
+  // 子页签计数基于当前筛选结果（不叠加 ledger 本身），仅变更台账视图显示
+  const base = filteredItems();
+  // 需求经理：数据源先剔除未提交审批数据，待办计数恒为 0，避免露出分析师尚未提交的变更
+  const scoped = mgrOnlySubmitted ? base.filter(managerLedgerScope) : base;
+  const todoCount = scoped.filter(it => LEDGER_TODO.includes(it.status)).length;
+  const doneCount = scoped.filter(it => LEDGER_DONE.includes(it.status)).length;
+  const nt = $('#ledgerTodoNum'), nd = $('#ledgerDoneNum');
+  if (nt) nt.textContent = todoCount;
+  if (nd) nd.textContent = doneCount;
+  $$('#ledgerTabs button').forEach(b => b.classList.toggle('active', b.dataset.ledger === ledgerTab));
+  // 变更台账按待办/已办过滤；待我审批视图不受影响
+  const data = (isPending ? base : scoped.filter(it =>
+    (ledgerTab === 'todo' ? LEDGER_TODO : LEDGER_DONE).includes(it.status)
+  )).slice().sort((a, b) => b.code.localeCompare(a.code));
   $('#tbody').innerHTML = data.length ? data.map(it => {
     const s = statusOf(it.status);
     const path = admissionCalc(it.grade, it.stage, it.whitelist, it.emergency).path;
-    const actionTd = isPending && canApprove() && it.status === 'review'
-      ? `<td><button class="btn accent sm" data-approve="${esc(it.code)}">审批</button>
-         <button class="btn ghost sm" data-open="${esc(it.code)}">详情</button></td>`
-      : (isPending ? `<td><button class="btn ghost sm" data-open="${esc(it.code)}">详情</button></td>` : '');
+    let actionTd = '';
+    if (isPending && canApprove()){
+      if (isPMReview){
+        // ===== 待我评审（产品经理）：待产品评审数据 → 开始评审 / 退回 / 流程轨迹 =====
+        actionTd = `<td class="col-action"><button class="btn accent sm" data-pmreview="${esc(it.code)}">开始评审</button>
+           <button class="btn ghost sm" data-pmreturn="${esc(it.code)}">退回</button>
+           <button class="btn ghost sm" data-flow="${esc(it.code)}" title="查看审批流程与当前节点">流程轨迹</button></td>`;
+      } else if (it.status === 'review'){
+        actionTd = `<td class="col-action"><button class="btn accent sm" data-approve="${esc(it.code)}">审批</button>
+           <button class="btn ghost sm" data-open="${esc(it.code)}">详情</button>
+           <button class="btn ghost sm" data-flow="${esc(it.code)}" title="查看审批流程与当前节点">流程轨迹</button></td>`;
+      } else {
+        actionTd = `<td class="col-action"><button class="btn ghost sm" data-open="${esc(it.code)}">详情</button>
+           <button class="btn ghost sm" data-flow="${esc(it.code)}" title="查看审批流程与当前节点">流程轨迹</button></td>`;
+      }
+    }else if (!isPending){
+      // ===== 变更台账操作列：按「页签 → 状态 → 权限」收敛，避免无关按钮 =====
+      // 待办页签（draft/returned/accepted/analyzing/analysis_done）：流程轨迹 +（草稿且有权限）删除；不显示撤回。
+      // 已办页签（review/approved/rejected/building/verified/closed）：流程轨迹 +（review）撤回；不显示删除。
+      const btns = [`<button class="btn ghost sm" data-flow="${esc(it.code)}" title="查看审批流程与当前节点">流程轨迹</button>`];
+      if (ledgerTab === 'todo'){
+        if (it.status === 'draft' && canDeleteItem(it)){
+          btns.push(`<button class="btn ghost sm js-del-row" data-del-row="${esc(it.code)}" title="删除草稿">删除</button>`);
+        }
+      }else{
+        // 评审纪要：已评审（或有评审结论）的变更，各角色均可在台账查看产品评审纪要（只读）
+        if (it.status === 'reviewed' || it.reviewConclusion){
+          btns.push(`<button class="btn ghost sm js-minutes" data-minutes="${esc(it.code)}" title="查看产品评审纪要">评审纪要</button>`);
+        }
+        // 撤回仅在「已提交审批且审批人未处理」时展示：显示即可撤回，避免只读角色/已处理单据露出无效按钮。
+        if (canWithdraw(it)){
+          btns.push(`<button class="btn ghost sm js-withdraw" data-withdraw="${esc(it.code)}" title="撤回至分析完成，可修改后重新提交审批">撤回</button>`);
+        }
+        // 已批准 → 可提交至产品经理评审（仅需求经理/管理员；产品经理是评审方，不提交）
+        if (it.status === 'approved' && roleRank() >= 2 && myRole !== 'product'){
+          btns.push(`<button class="btn accent sm js-tosubmit" data-tosubmit="${esc(it.code)}" title="提交至产品经理评审">提交评审</button>`);
+        }
+      }
+      actionTd = `<td class="col-action">${btns.join('')}</td>`;
+    }
     return `<tr data-id="${esc(it.code)}">
       <td><span class="cell-code">${esc(it.code)}</span></td>
       <td class="tt">${esc(it.title)}${isLate(it) ? ' <span class="pill late">超时</span>' : ''}</td>
@@ -2343,10 +2563,12 @@ function renderTable(){
       <td><span class="cell-num">${esc(it.created)}</span></td>
       ${actionTd}
     </tr>`;
-  }).join('') : `<tr><td colspan="${cols.length}" class="empty-line">${isPending ? '没有待你审批的变更' : '没有匹配的变更记录'}</td></tr>`;
-  $('#tableHint').textContent = isPending
+  }).join('') : `<tr><td colspan="${cols.length}" class="empty-line">${isPMReview ? '待我评审为空：暂无需求经理提交的产品评审' : (isPending ? '没有待你审批的变更' : (ledgerTab === 'todo' ? '待办为空：没有尚未提交审批的变更' : '已办为空：暂无已提交审批的变更'))}</td></tr>`;
+  $('#tableHint').textContent = isPMReview
+    ? `共 ${data.length} 条待你评审`
+    : isPending
     ? `共 ${data.length} 条待你审批`
-    : `共 ${data.length} 条 · 点击行查看评审详情`;
+    : `共 ${data.length} 条${ledgerTab === 'todo' ? '待办' : '已办'} · 点击行查看评审详情`;
   $$('#tbody tr[data-id]').forEach(tr => {
     tr.onclick = () => openDrawer(tr.dataset.id);
   });
@@ -2356,6 +2578,264 @@ function renderTable(){
   $$('#tbody [data-open]').forEach(btn => {
     btn.onclick = e => { e.stopPropagation(); openDrawer(btn.dataset.open); };
   });
+  $$('#tbody [data-flow]').forEach(btn => {
+    btn.onclick = e => { e.stopPropagation(); openFlowDialog(btn.dataset.flow); };
+  });
+  $$('#tbody [data-minutes]').forEach(btn => {
+    btn.onclick = e => { e.stopPropagation(); openReviewMinutesDialog(btn.dataset.minutes); };
+  });
+  $$('#tbody [data-withdraw]').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      const it = items.find(x => x.code === btn.dataset.withdraw);
+      if (!it) return;
+      // 先确认是否撤回；选"是"后再判断是否具备撤回条件，可撤回才执行并提示成功
+      confirmDialog('确认撤回', `确定要撤回变更 ${it.code}「${it.title}」的提交审批吗？撤回后将回到「分析完成」，可完善后重新提交。`, () => {
+        withdrawSubmit(it);
+      });
+    };
+  });
+  // 待办页签草稿删除：先确认再删除，与详情抽屉删除共用 deleteCR（同步云端、刷新台账/度量）
+  $$('#tbody [data-del-row]').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      const it = items.find(x => x.code === btn.dataset.delRow);
+      if (it) deleteCR(it, false);
+    };
+  });
+  // 已批准 → 提交产品评审：先确认再提交，转入产品经理「待我评审」
+  $$('#tbody [data-tosubmit]').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      const it = items.find(x => x.code === btn.dataset.tosubmit);
+      if (!it) return;
+      confirmDialog('提交评审', `是否提交评审？将把变更 ${it.code}「${it.title}」提交至产品经理的「待我评审」列表，产品经理可开始评审或退回。`, () => {
+        submitToProductReview(it);
+      });
+    };
+  });
+  // 待我评审：产品经理开始评审 / 退回
+  $$('#tbody [data-pmreview]').forEach(btn => {
+    btn.onclick = e => { e.stopPropagation(); openPMReviewDialog(btn.dataset.pmreview); };
+  });
+  $$('#tbody [data-pmreturn]').forEach(btn => {
+    btn.onclick = e => { e.stopPropagation(); openPMReturnDialog(btn.dataset.pmreturn); };
+  });
+}
+
+/* ============================================================
+   产品评审链路：提交评审（需求经理）/ 开始评审 / 退回（产品经理）
+   状态流转：approved →（提交评审）→ pre_review →（开始评审）→ reviewed
+                                            └→（退回）→ approved
+   ============================================================ */
+function submitToProductReview(it){
+  if (!it || it.status !== 'approved') return;
+  if (roleRank() < 2) return denyEdit('approve');
+  const me = currentName() || ((currentUser && currentUser.email) || '');
+  it.status = 'pre_review';
+  it.reviewSubmittedAt = stampNow();
+  it.reviewSubmitter = me;
+  it.reviewerId = '';
+  it.reviewerName = '';
+  it.reviewedAt = '';
+  it.reviewConclusion = '';
+  it.reviewMinutes = '';
+  it.reviewStaff = '';
+  it.reviewTodos = [];
+  pushHistory(it, me + ' 提交评审：转入产品经理评审');
+  persistItem(it);
+  renderAll();
+  setSync('ok');
+}
+
+function openPMReturnDialog(code){
+  if (!canApprove()) return denyEdit('approve');
+  const it = items.find(x => x.code === code);
+  if (!it || it.status !== 'pre_review') return;
+  $('#modalRoot').innerHTML = `<div class="overlay">
+    <div class="modal" style="width:460px;">
+      <div class="modal-head"><h2>退回评审</h2><p>将变更 ${esc(it.code)}「${esc(it.title)}」退回需求经理，退回后需求经理可修改并再次提交评审。</p></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="full"><label>退回意见</label><textarea id="pmReturnNote" rows="3" placeholder="说明退回原因，例如：实施计划需细化、影响范围评估不足等"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" id="pmrCancel">取消</button>
+        <button class="btn accent" id="pmrOk">确认退回</button>
+      </div>
+    </div>
+  </div>`;
+  $('#pmrCancel').onclick = closeModal;
+  $('#pmrOk').onclick = () => {
+    const me = currentName() || ((currentUser && currentUser.email) || '');
+    const note = ($('#pmReturnNote').value || '').trim();
+    it.status = 'approved';
+    it.reviewerId = '';
+    it.reviewerName = '';
+    it.reviewedAt = '';
+    it.reviewConclusion = '';
+    it.reviewMinutes = '';
+    it.reviewStaff = '';
+    it.reviewTodos = [];
+    it.reviewSubmittedAt = '';
+    it.reviewSubmitter = '';
+    pushHistory(it, me + ' 产品评审退回：' + (note || '无退回意见，请联系需求经理确认'));
+    persistItem(it);
+    closeModal();
+    renderAll();
+    setSync('ok');
+  };
+}
+
+function openPMReviewDialog(code){
+  if (!canApprove()) return denyEdit('approve');
+  const it = items.find(x => x.code === code);
+  if (!it || it.status !== 'pre_review') return;
+  const meta = (it.reviewMeta && typeof it.reviewMeta === 'object' && !Array.isArray(it.reviewMeta)) ? it.reviewMeta : {};
+  const opinions = Array.isArray(meta.opinions) ? meta.opinions : [];
+  const conclOpts = ['通过','有条件通过','不通过'].map(v => `<option value="${v}">${v}</option>`).join('');
+  const methodOpts = ['会议','会签','线上评审'].map(v => `<option value="${v}"${meta.method === v ? ' selected' : ''}>${v}</option>`).join('');
+  const stanceOpts = ['同意','有条件','反对'].map(v => `<option value="${v}">${v}</option>`).join('');
+  const tabBtn = (id, label) => `<button id="${id}" type="button" class="btn sm js-pmtab" style="min-width:130px;">${label}</button>`;
+  $('#modalRoot').innerHTML = `<div class="overlay">
+    <div class="modal" style="width:780px;">
+      <div class="modal-head">
+        <div class="mh-main">
+          <h2>产品评审</h2>
+          <p>变更单号 <b class="cell-code sm">${esc(it.code)}</b> · ${esc(it.title)}</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div><label>评审结论 *</label><select id="pmConclusion"><option value="">请选择结论</option>${conclOpts}</select></div>
+          <div><label>评审日期</label><input type="date" id="pmReviewDate" value="${todayISO()}" /></div>
+          <div class="full"><label>评审人员</label><input type="text" id="pmStaff" value="${esc(it.reviewStaff || '')}" placeholder="参与评审的人员，用顿号分隔，例如：王强、李静、赵敏" /></div>
+        </div>
+        <!-- 左右页签：评审会议纪要 / TBD 待办事项 -->
+        <div style="display:flex;gap:8px;margin:16px 0 10px;align-items:center;">
+          ${tabBtn('pmTabMinutes', '评审会议纪要')}
+          ${tabBtn('pmTabTodos', 'TBD 待办事项')}
+          <span class="hint" id="pmTabHint" style="margin-left:6px;"></span>
+        </div>
+        <!-- 页签一：评审会议纪要（结构化） -->
+        <div id="pmPanelMinutes">
+          <div class="d-sec"><h4><span class="no">INFO</span> 评审基本信息</h4>
+            <div class="form-grid">
+              <div><label>评审轮次</label><input type="text" id="pmRound" value="${esc(meta.round || '第 1 轮')}" /></div>
+              <div><label>评审方式</label><select id="pmMethod">${methodOpts}</select></div>
+              <div class="full"><label>附加条件</label><textarea id="pmExtra" rows="2" placeholder="有条件通过时的附加条件、整改要求等">${esc(meta.extra || '')}</textarea></div>
+              <div class="full"><label>纪要正文</label><textarea id="pmMinutes" rows="3" placeholder="记录评审会议要点：评审范围、各方意见、风险与注意事项、后续安排等">${esc(it.reviewMinutes || '')}</textarea></div>
+              <div class="full"><label>评审意见汇总</label><textarea id="pmSummary" rows="3" placeholder="汇总各方评审意见与最终倾向">${esc(meta.summary || '')}</textarea></div>
+              <div><label>下次评审日期</label><input type="date" id="pmNextDate" value="${esc(meta.nextDate || '')}" /></div>
+            </div>
+          </div>
+          <div class="d-sec"><h4><span class="no">SIGN</span> 评审意见（会签）<span class="hint">每位评审人一条意见，可新增 / 删除</span></h4>
+            <div id="pmOpinionList"></div>
+            <div style="margin-top:8px;"><button class="btn ghost sm" id="pmOpinionAdd" type="button">+ 新增意见</button></div>
+          </div>
+        </div>
+        <!-- 页签二：TBD 待办事项（保持原样式） -->
+        <div id="pmPanelTodos" style="display:none;">
+          <div class="form-grid">
+            <div class="full">
+              <label>TBD 待办事项<small style="margin-left:6px;color:#7C8FA2;">评审遗留的待明确事项，自动记录关联变更编号</small></label>
+              <div id="pmTodoList"></div>
+              <div style="margin-top:8px;"><button class="btn ghost sm" id="pmTodoAdd" type="button">+ 添加待办事项</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" id="pmCancel">取消</button>
+        <button class="btn accent" id="pmOk">保存评审结果</button>
+      </div>
+    </div>
+  </div>`;
+  // ===== 页签切换（左：纪要，右：TBD） =====
+  const tabHint = { pmTabMinutes: '评审基本信息 + 会签意见', pmTabTodos: '评审遗留待办，自动关联变更编号' };
+  const switchTab = (activeId) => {
+    const isMinutes = activeId === 'pmTabMinutes';
+    $('#pmPanelMinutes').style.display = isMinutes ? '' : 'none';
+    $('#pmPanelTodos').style.display = isMinutes ? 'none' : '';
+    $('#pmTabMinutes').className = 'btn sm js-pmtab' + (isMinutes ? ' accent' : ' ghost');
+    $('#pmTabTodos').className = 'btn sm js-pmtab' + (isMinutes ? ' ghost' : ' accent');
+    $('#pmTabHint').textContent = tabHint[activeId] || '';
+  };
+  $('#pmTabMinutes').onclick = () => switchTab('pmTabMinutes');
+  $('#pmTabTodos').onclick = () => switchTab('pmTabTodos');
+  switchTab('pmTabMinutes');
+  // ===== 会签意见行：评审人 / 结论标签 / 意见内容 / 删除 =====
+  const addOpinionRow = (v) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:150px 110px 1fr 40px;gap:8px;margin-top:8px;align-items:flex-start;';
+    const opts = ['同意','有条件','反对'].map(s => `<option value="${s}"${v && v.stance === s ? ' selected' : ''}>${s}</option>`).join('');
+    row.innerHTML = `<input type="text" class="pm-op-name" placeholder="评审人姓名" value="${esc(v && v.name || '')}" />
+      <select class="pm-op-stance">${opts}</select>
+      <textarea class="pm-op-text" rows="1" placeholder="评审意见内容，可换行" style="min-height:34px;">${esc(v && v.text || '')}</textarea>
+      <button class="btn ghost sm pm-op-del" type="button" title="删除该条意见" style="padding:4px 8px;">×</button>`;
+    row.querySelector('.pm-op-del').onclick = () => row.remove();
+    $('#pmOpinionList').appendChild(row);
+  };
+  $('#pmOpinionAdd').onclick = () => addOpinionRow(null);
+  (opinions.length ? opinions : [null]).forEach(addOpinionRow);
+  // ===== TBD 待办行：事项 / 负责人 / 截止日期 / 关联变更编号（只读，自动记录）/ 删除 =====
+  const addTodoRow = (v) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:1fr 130px 140px 130px 40px;gap:8px;margin-top:8px;align-items:center;';
+    row.innerHTML = `<input type="text" class="pm-todo-item" placeholder="待办事项，例如：补充影响分析" value="${esc(v && v.item || '')}" />
+      <input type="text" class="pm-todo-owner" placeholder="负责人" value="${esc(v && v.owner || '')}" />
+      <input type="date" class="pm-todo-due" value="${esc(v && v.due || '')}" />
+      <input type="text" class="pm-todo-code" readonly title="关联变更编号（保存时自动记录本变更单号）" value="${esc(v && v.changeCode || it.code)}" style="color:#8FA3B8;" />
+      <button class="btn ghost sm pm-todo-del" type="button" title="删除该行" style="padding:4px 8px;">×</button>`;
+    row.querySelector('.pm-todo-del').onclick = () => row.remove();
+    $('#pmTodoList').appendChild(row);
+  };
+  $('#pmTodoAdd').onclick = () => addTodoRow(null);
+  (it.reviewTodos || []).length ? it.reviewTodos.forEach(addTodoRow) : addTodoRow(null);
+  $('#pmCancel').onclick = closeModal;
+  $('#pmOk').onclick = () => {
+    const conclusion = $('#pmConclusion').value;
+    if (!conclusion){ $('#pmConclusion').style.borderColor = 'var(--accent)'; $('#pmConclusion').focus(); return; }
+    const me = currentName() || ((currentUser && currentUser.email) || '');
+    const todos = Array.from($('#pmTodoList').children).map(row => ({
+      item: (row.querySelector('.pm-todo-item').value || '').trim(),
+      owner: (row.querySelector('.pm-todo-owner').value || '').trim(),
+      due: row.querySelector('.pm-todo-due').value || '',
+      // 关联变更编号：记录待办事项与变更单的关系（以行内只读值为准，均为本变更单编号）
+      changeCode: (row.querySelector('.pm-todo-code').value || it.code).trim(),
+      done: false
+    })).filter(t => t.item);
+    const opinionList = Array.from($('#pmOpinionList').children).map(row => ({
+      name: (row.querySelector('.pm-op-name').value || '').trim(),
+      stance: row.querySelector('.pm-op-stance').value || '',
+      text: (row.querySelector('.pm-op-text').value || '').trim()
+    })).filter(o => o.name || o.text);
+    it.status = 'reviewed';
+    it.reviewerId = (currentUser && currentUser.id) || '';
+    it.reviewerName = me;
+    it.reviewedAt = $('#pmReviewDate').value || todayISO();
+    it.reviewConclusion = conclusion;
+    it.reviewMinutes = ($('#pmMinutes').value || '').trim();
+    it.reviewStaff = ($('#pmStaff').value || '').trim();
+    it.reviewTodos = todos;
+    // 结构化评审纪要：轮次 / 方式 / 附加条件 / 意见汇总 / 下次评审日期 / 会签意见列表
+    it.reviewMeta = {
+      round: ($('#pmRound').value || '').trim(),
+      method: $('#pmMethod').value || '',
+      extra: ($('#pmExtra').value || '').trim(),
+      summary: ($('#pmSummary').value || '').trim(),
+      nextDate: $('#pmNextDate').value || '',
+      opinions: opinionList
+    };
+    pushHistory(it, me + ' 产品评审完成：' + conclusion
+      + (opinionList.length ? '（会签意见 ' + opinionList.length + ' 条）' : '')
+      + (todos.length ? '（TBD 待办 ' + todos.length + ' 项）' : ''));
+    persistItem(it);
+    closeModal();
+    renderAll();
+    openDrawer(it.code);
+  };
 }
 
 /* ============================================================
@@ -2372,7 +2852,7 @@ const EXPORT_COLS = [
   { t:'提交时间',     w:18, get:it => it.submittedAt },
   { t:'指派审批人',     w:14, get:it => it.assigneeName },
   { t:'关联基线条目',   w:20, get:it => fmtMulti(it.entry) },
-  { t:'所属分册 / 模块', w:18, get:it => it.volume },
+  { t:'所属分册 / 模块', w:18, get:it => fmtMulti(it.volume) },
   { t:'影响系统 / 接口', w:24, get:it => fmtMulti(it.systems) },
   { t:'工作量（人天）',  w:12, num:true, get:it => Number(it.effort) || 0 },
   { t:'提出日期',      w:12, get:it => it.created },
@@ -2386,6 +2866,18 @@ const EXPORT_COLS = [
   { t:'当前状态',      w:10, get:it => statusOf(it.status).label },
   { t:'提出阶段',      w:14, get:it => it.stage ? it.stage + ' ' + ((STAGE_DEFAULTS[it.stage] || {}).name || '') : '' },
   { t:'CCB 结论',     w:16, get:it => it.conclusion },
+  { t:'提交评审时间',   w:18, get:it => it.reviewSubmittedAt || '' },
+  { t:'提交评审人',     w:14, get:it => it.reviewSubmitter || '' },
+  { t:'产品评审人',     w:14, get:it => it.reviewerName || '' },
+  { t:'产品评审日期',   w:12, get:it => it.reviewedAt || '' },
+  { t:'产品评审结论',   w:14, get:it => it.reviewConclusion || '' },
+  { t:'评审人员',      w:20, get:it => it.reviewStaff || '' },
+  { t:'评审轮次 / 方式', w:16, get:it => { const m = it.reviewMeta || {}; return [m.round, m.method].filter(Boolean).join(' · '); } },
+  { t:'评审会议纪要',   w:44, get:it => it.reviewMinutes || '' },
+  { t:'评审意见（会签）', w:44, get:it => ((it.reviewMeta || {}).opinions || []).map(o => (o.name || '评审人') + (o.stance ? '（' + o.stance + '）' : '') + '：' + (o.text || '')).join('；') },
+  { t:'评审意见汇总',   w:32, get:it => (it.reviewMeta || {}).summary || '' },
+  { t:'下次评审日期',   w:13, get:it => (it.reviewMeta || {}).nextDate || '' },
+  { t:'TBD 待办事项',  w:44, get:it => (it.reviewTodos || []).map(t => t.item + (t.owner ? '（' + t.owner + (t.due ? ' ' + t.due : '') + '）' : '') + (t.changeCode ? ' [关联 ' + t.changeCode + ']' : '')).join('；') },
   { t:'附加条件',      w:28, get:it => it.condition },
   { t:'验证人',        w:12, get:it => it.verifier },
   { t:'决议日期',      w:12, get:it => it.decidedAt },
@@ -2453,8 +2945,15 @@ function zipStore(files){
 const XLSX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><color rgb="FF1B2733"/><name val="Microsoft YaHei"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Microsoft YaHei"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF12354F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC6D4E2"/></left><right style="thin"><color rgb="FFC6D4E2"/></right><top style="thin"><color rgb="FFC6D4E2"/></top><bottom style="thin"><color rgb="FFC6D4E2"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 
+function ledgerExportCols(data){
+  // 自定义字段列：收集数据中实际出现过的字段名，追加在固定列之后
+  const keys = [];
+  (data || []).forEach(it => Object.keys(it.custom || {}).forEach(k => { if (keys.indexOf(k) < 0) keys.push(k); }));
+  return EXPORT_COLS.concat(keys.map(k => ({ t: k, w: 18, get: it => (it.custom || {})[k] || '' })));
+}
+
 function buildLedgerXlsx(data){
-  const cols = EXPORT_COLS;
+  const cols = ledgerExportCols(data);
   const lastCol = xColName(cols.length - 1);
   const head = '<row r="1" ht="26" customHeight="1">' + cols.map((c, i) =>
     `<c r="${xColName(i)}1" s="1" t="inlineStr"><is><t>${xEsc(c.t)}</t></is></c>`).join('') + '</row>';
@@ -2498,7 +2997,9 @@ function buildLedgerXlsx(data){
 }
 
 function exportLedger(){
-  const data = filteredItems().slice().sort((a, b) => b.code.localeCompare(a.code));
+  let data = filteredItems().slice().sort((a, b) => b.code.localeCompare(a.code));
+  // 需求经理/产品经理：导出口径与台账可见范围一致（managerLedgerScope），产品经理不导出待产品评审数据
+  if (myRole === 'manager' || myRole === 'product') data = data.filter(managerLedgerScope);
   if (!data.length){
     confirmDialog('没有可导出的数据', '当前筛选条件下没有变更记录，请调整筛选或先登记变更。', () => {});
     return;
@@ -3157,8 +3658,8 @@ function renderMetrics(){
       <span class="bar-track"><i style="width:${gradeCount[g] / gMax * 100}%"></i></span><b>${gradeCount[g]}</b></div>`
   ).join('');
 
-  // 状态分布与评审看板/最新状态机保持一致：只展示已配置的状态，分析中/分析完成并入「已受理 · 分析阶段」
-  const dist = displayStatuses().filter(s => s.key !== 'analyzing' && s.key !== 'analysis_done').map(s => {
+  // 状态分布与评审看板/最新状态机保持一致：只展示已配置的状态，分析中/分析完成并入「已受理 · 分析阶段」；草稿不计入统计
+  const dist = displayStatuses().filter(s => s.key !== 'analyzing' && s.key !== 'analysis_done' && s.key !== 'draft').map(s => {
     const keys = s.key === 'accepted' ? ACCEPT_BUCKET : [s.key];
     return { key:s.key, label:BOARD_LABELS[s.key] || s.label, color:s.color, n:items.filter(it => keys.includes(it.status)).length };
   });
@@ -3223,6 +3724,8 @@ function gateStates(it){
 
 function drawerHTML(it){
   const s = statusOf(it.status);
+  // 结构化评审纪要（轮次/方式/意见汇总/会签意见等），历史数据兜底为空对象
+  const rm = (it.reviewMeta && typeof it.reviewMeta === 'object' && !Array.isArray(it.reviewMeta)) ? it.reviewMeta : {};
   const stg = STAGES[it.stage] || STAGES[projectStage];
   const r = admissionCalc(it.grade, projectStage, it.whitelist, it.emergency);
   const gate = gateStates(it);
@@ -3247,15 +3750,19 @@ function drawerHTML(it){
 
   const reqItems = MATERIALS.filter(m => ['必需','简表'].includes(m[it.grade]));
   const missing = reqItems.filter(m => !it.materials.includes(m.key)).length;
-  const ro = !canApprove();
-  const roItem = !canEditItem(it);
+  // 详情抽屉为「只读展示页」：审批角色（经理/管理员）看到的详情与分析师查看已提交单据时一致——
+  // 材料不可勾选、不展示评审编辑区、底部无「提交」按钮。审批一律走列表中的「审批」弹框 openApprovalDialog()。
+  const roItem = !canEditItem(it) || canApprove();
   const matsHTML = MATERIALS.map(m => {
     const lv = m[it.grade];
     const off = lv === '免';
     const checked = it.materials.includes(m.key);
+    const sheetBtn = m.key === 'impact'
+      ? `<button type="button" class="mat-sheet js-sheet" title="查看五维影响分析简表">查看简表</button>` : '';
     return `<label class="mat ${off ? 'off' : ''}${roItem ? ' ro' : ''}">
       <input type="checkbox" data-mat="${m.key}" ${checked ? 'checked' : ''} ${off || roItem ? 'disabled' : ''} />
       <span class="mname">${m.name}</span>
+      ${sheetBtn}
       <span class="mreq ${lv === '必需' ? 'must' : off ? 'off' : 'opt'}">${lv}</span>
     </label>`;
   }).join('');
@@ -3280,7 +3787,7 @@ function drawerHTML(it){
       <div><span>所属项目</span><b>${esc((project() || {}).name || '—')}</b></div>
       <div><span>提出方 / 条线</span><b>${esc(it.requester)}</b></div>
       <div><span>关联基线条目</span><b><span class="cell-code sm">${esc(fmtMulti(it.entry))}</span></b></div>
-      <div><span>所属分册 / 模块</span><b>${esc(it.volume || '—')}</b></div>
+      <div><span>所属分册 / 模块</span><b>${esc(fmtMulti(it.volume) || '—')}</b></div>
       <div><span>影响系统 / 接口</span><b>${esc(fmtMulti(it.systems) || '—')}</b></div>
       <div><span>工作量</span><b><span class="cell-amt"><span class="cell-num">${it.effort}</span><span class="cell-unit">人天</span></span></b></div>
       <div><span>期望上线 / 提报阶段</span><b>${esc(it.target)} · ${esc(stg.key)}</b></div>
@@ -3294,6 +3801,30 @@ function drawerHTML(it){
         ${it.basis ? `<div class="bg-item"><span>提出变更背景</span><p>${esc(it.basis)}</p></div>` : ''}
         ${it.bgNow ? `<div class="bg-item"><span>业务现状</span><p>${esc(it.bgNow)}</p></div>` : ''}
         ${it.bgImpact ? `<div class="bg-item"><span>不变更产生影响 / 变更原因</span><p>${esc(it.bgImpact)}</p></div>` : ''}
+      </div>
+    </div>` : ''}
+
+    ${(Object.entries(it.custom || {}).length) ? `<div class="d-sec">
+      <h4><span class="no">模板字段</span> 申请单自定义信息</h4>
+      <div class="bg-list">
+        ${Object.entries(it.custom || {}).map(([k, v]) => `<div class="bg-item"><span>${esc(k)}</span><p>${esc(v)}</p></div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    ${(it.status === 'pre_review' || it.status === 'reviewed' || it.reviewSubmittedAt) ? `<div class="d-sec">
+      <h4><span class="no">产品评审</span> ${it.status === 'reviewed' ? '评审已完成' : '已提交评审，等待产品经理处理'}<span class="hint">submitted → pre_review → reviewed</span></h4>
+      <div class="bg-list">
+        ${it.reviewSubmittedAt ? `<div class="bg-item"><span>提交评审</span><p>${esc(it.reviewSubmitter || '—')} · ${esc(it.reviewSubmittedAt)}</p></div>` : ''}
+        ${it.status === 'reviewed' ? `
+          <div class="bg-item"><span>评审结论</span><p><b>${esc(it.reviewConclusion || '—')}</b> · ${esc(it.reviewerName || '—')} · ${esc(it.reviewedAt || '—')}${rm.round ? ' · ' + esc(rm.round) : ''}${rm.method ? ' · ' + esc(rm.method) : ''}</p></div>
+          ${it.reviewStaff ? `<div class="bg-item"><span>评审人员</span><p>${esc(it.reviewStaff)}</p></div>` : ''}
+          ${(rm.opinions || []).length ? `<div class="bg-item"><span>评审意见（会签）</span><p>${rm.opinions.map(o => esc((o.name || '评审人') + (o.stance ? '（' + o.stance + '）' : '') + '：' + (o.text || ''))).join('<br>')}</p></div>` : ''}
+          ${rm.summary ? `<div class="bg-item"><span>评审意见汇总</span><p>${esc(rm.summary)}</p></div>` : ''}
+          ${rm.nextDate ? `<div class="bg-item"><span>下次评审日期</span><p>${esc(rm.nextDate)}</p></div>` : ''}
+          ${it.reviewMinutes ? `<div class="bg-item"><span>纪要正文</span><p>${esc(it.reviewMinutes)}</p></div>` : ''}
+          ${(it.reviewTodos || []).length ? `<div class="bg-item"><span>TBD 待办事项</span><p>${it.reviewTodos.map(t =>
+            esc('□ ' + t.item + (t.owner ? ' · 负责人 ' + t.owner : '') + (t.due ? ' · 截止 ' + t.due : '') + (t.changeCode ? ' · 关联 ' + t.changeCode : ''))).join('<br>')}</p></div>` : ''}
+        ` : ''}
       </div>
     </div>` : ''}
 
@@ -3333,41 +3864,18 @@ function drawerHTML(it){
       </div>
     </div>
 
-    ${ro ? '' : `<div class="d-sec">
-      <h4><span class="no">评审决议</span> 四类结论之一<span class="hint">${it.conclusion ? '当前：' + esc(it.conclusion) : '尚未形成决议'}</span></h4>
-      <div class="decide-form">
-        <div class="full"><label class="f-label">附加条件（有条件通过必填）</label>
-          <textarea id="dCond" placeholder="例如：限定范围、增加回退演练、补充监管文号...">${esc(it.condition || '')}</textarea></div>
-        <div><label class="f-label">验证人</label>
-          <input type="text" id="dVerifier" style="width:100%;" value="${esc(it.verifier || '')}" placeholder="业务 / 测试责任人" /></div>
-        <div><label class="f-label">当前状态</label>
-          <select id="dStatus" style="width:100%;">${STATUSES.map(x => `<option value="${x.key}" ${x.key === it.status ? 'selected' : ''}>${x.label}</option>`).join('')}</select></div>
-      </div>
-      <div class="err" id="dErr">「有条件通过」必须填写附加条件与验证人。</div>
-      <div class="decide-actions">
-        <button class="btn" data-dec="通过">通过</button>
-        <button class="btn ghost" data-dec="有条件通过">有条件通过</button>
-        <button class="btn ghost" data-dec="退回补充">退回补充</button>
-        <button class="btn ghost" data-dec="不予通过" style="color:#FF8B80;border-color:rgba(240,68,56,.45);">不予通过</button>
-      </div>
-      <div class="decide-hint">选择结论后点击底部「提交」生效；「退回补充」将选择需求分析师退回。</div>
-    </div>`}
-
     <div class="d-sec">
       <h4><span class="no">变更轨迹</span> 全程留痕<span class="hint">${(it.history || []).length} 条记录</span></h4>
       <ul class="timeline">${historyHTML}</ul>
     </div>
   </div>
   <div class="d-foot">
-    <span style="font-size:10px;color:var(--muted);">${canApprove() ? '审批结论：选择后点「提交」；退回补充需指定分析师' : '基线升版须挂接已批准 CR'}</span>
+    <span style="font-size:10px;color:var(--muted);">${canApprove() ? '详情仅供查看；审批请在「审批」弹框中提交结论' : '基线升版须挂接已批准 CR'}</span>
     <div class="spacer"></div>
-    ${canApprove()
-      ? '<button class="btn accent sm js-approve-submit">提交</button>'
-      : `${canAccept(it) ? '<button class="btn accent sm js-accept">提交受理</button>' : ''}
-         ${canCompleteAnalysis(it) ? '<button class="btn accent sm js-analyze">完成分析</button>' : ''}
-         ${canSubmit(it) ? '<button class="btn accent sm js-submit">提交审批</button>' : ''}
-         ${canWithdraw(it) ? '<button class="btn ghost sm js-withdraw">撤回提交</button>' : ''}
-         ${canDeleteItem(it) ? '<button class="btn ghost sm js-del">删除</button>' : ''}`}
+    ${canAccept(it) ? '<button class="btn accent sm js-accept">提交受理</button>' : ''}
+    ${canCompleteAnalysis(it) ? '<button class="btn accent sm js-analyze">完成分析</button>' : ''}
+    ${canSubmit(it) ? '<button class="btn accent sm js-submit">提交审批</button>' : ''}
+    ${canDeleteItem(it) ? '<button class="btn ghost sm js-del">删除</button>' : ''}
     <button class="btn ghost sm js-close">关闭</button>
   </div>`;
 }
@@ -3390,6 +3898,11 @@ function closeDrawer(){
 
 function wireDrawer(it){
   $$('#drawer .js-close').forEach(b => b.onclick = closeDrawer);
+  $$('#drawer .js-sheet').forEach(b => b.onclick = e => {
+    e.preventDefault();   // 阻止 label 默认行为（切换复选框）
+    e.stopPropagation();
+    openImpactSheet(it.code);
+  });
   $$('#drawer input[data-mat]').forEach(cb => cb.onchange = () => {
     if (!canEditItem(it)){ cb.checked = !cb.checked; denyEdit('edit'); return; }
     const key = cb.dataset.mat;
@@ -3400,41 +3913,16 @@ function wireDrawer(it){
     $('#dMatCount').textContent = `必需项 ${req.length - miss}/${req.length} 已齐`;
     persistItem(it);
   });
-  // 需求经理：评审结论改为「先选择、后提交」——点结论只做单选标记，底部「提交」才执行
-  $$('#drawer [data-dec]').forEach(b => b.onclick = () => {
-    $$('#drawer [data-dec]').forEach(x => x.classList.remove('sel'));
-    b.classList.add('sel');
-    const err = $('#dErr'); if (err) err.classList.remove('on');
-  });
-  const apvBtn = $('#drawer .js-approve-submit');
-  if (apvBtn) apvBtn.onclick = () => submitApproval(it);
-  const stSel = $('#dStatus');
-  if (stSel) stSel.onchange = e => {
-    const v = e.target.value;
-    if (v === it.status) return;
-    e.target.value = it.status;
-    tryMove(it, v);
-  };
+  // 详情抽屉为只读展示页：评审决议区与底部「提交」按钮已移除，审批统一走「审批」弹框 openApprovalDialog()。
+  // （旧的 data-dec / dStatus / js-approve-submit 绑定已删除，避免死代码。）
   const accBtn = $('#drawer .js-accept');
   if (accBtn) accBtn.onclick = () => submitForAcceptance(it);
   const anlBtn = $('#drawer .js-analyze');
   if (anlBtn) anlBtn.onclick = () => completeAnalysis(it);
   const subBtn = $('#drawer .js-submit');
   if (subBtn) subBtn.onclick = () => submitForReview(it);
-  const wdBtn = $('#drawer .js-withdraw');
-  if (wdBtn) wdBtn.onclick = () => withdrawSubmit(it);
   const delBtn = $('#drawer .js-del');
-  if (delBtn) delBtn.onclick = () => {
-    if (!canDeleteItem(it)) return denyEdit('delete');
-    confirmDialog('删除变更', `确定删除「${it.code}」？删除后不可恢复，台账与度量将同步更新。`, () => {
-      ALL_ITEMS = ALL_ITEMS.filter(x => x.id !== it.id);
-      items = items.filter(x => x.id !== it.id);
-      syncDeleteRow(TB_CR, it.id);
-      saveLocal();
-      closeDrawer();
-      renderAll();
-    });
-  };
+  if (delBtn) delBtn.onclick = () => deleteCR(it, true);
 }
 
 /* ============================================================
@@ -3695,8 +4183,8 @@ function pushHistory(it, txt){
   if (!it.history) it.history = [];
   const t = stampNow();
   const last = it.history[it.history.length - 1];
-  // 同一分钟内重复点击（如连续审批）只留一条，避免轨迹出现完全相同的记录
-  if (last && last.txt === txt && String(last.t || '').slice(0, 16) === t.slice(0, 16)) return;
+  // 仅当同一秒内完全相同的文案才去重（防止双击/重入）；不同操作即使同分钟也各自留痕
+  if (last && last.txt === txt && String(last.t || '') === t) return;
   it.history.push({ t, txt });
 }
 
@@ -3880,8 +4368,10 @@ async function submitForReview(it){
     alertDialog('无可用审批人', '当前系统中没有已注册的需求经理账号。请先联系管理员创建经理账号后再提交。');
     return false;
   }
-  // 多经理时弹框选择；单经理自动指派
-  const assignee = managers.length === 1 ? managers[0] : (await pickApprover(managers));
+  // 【必须弹框】提交审批一律弹出「选择审批人」弹框，由用户明确确认指派的需求经理。
+  // 禁止以「只有一个经理」为由自动指派跳过弹框——用户无法确认/改派，且历史上多次
+  // 因跳过弹框被反馈为缺陷。即使仅有一名经理，也需在弹框中展示并由用户点「确认提交」。
+  const assignee = await pickApprover(managers);
   if (!assignee) return false;  // 用户取消
   
   const me = currentName() || ((currentUser && currentUser.email) || '当前账号');
@@ -3889,6 +4379,9 @@ async function submitForReview(it){
   it.submitterName = me;
   it.submitterMail = (currentUser && currentUser.email) || '';
   it.submittedAt = stampNow();
+  // 新一轮提交审批：清空上一轮残留的审批结论，确保「下一审批节点」处于未处理状态
+  it.conclusion = ''; it.condition = ''; it.verifier = '';
+  it.decidedAt = ''; it.approverName = ''; it.approvedAt = ''; it.approvalNote = '';
   // 指派审批人
   it.assigneeId = assignee.id;
   it.assigneeName = assignee.name || assignee.email;
@@ -3896,29 +4389,177 @@ async function submitForReview(it){
   it.status = 'review';
   pushHistory(it, me + ' 提交审批：分析完成 → 待评审，指派给 ' + (assignee.name || assignee.email));
   persist();
-  if (openId === it.code) openDrawer(it.code);
+  // 提交成功后：自动关闭详情抽屉回到列表，并给出明确的成功提示（沿用"已退回"的成熟模式）
+  closeDrawer();
   renderPendingCount();
+  alertDialog('提交成功', `变更 ${it.code} 已成功提交审批，指派给需求经理 ${assignee.name || assignee.email}。`);
   return true;
 }
 
 function withdrawSubmit(it){
   if (!it) return false;
-  if (!canWithdraw(it)) return denyEdit('submit');
+  if (!canWithdraw(it)) return denyEdit('withdraw');
   const me = currentName() || ((currentUser && currentUser.email) || '当前账号');
   it.status = 'analysis_done';
   // 撤回后清空指派审批人（重新提交可重新选择）
   it.assigneeId = '';
   it.assigneeName = '';
   it.assigneeMail = '';
+  // 清空上一轮审批字段：撤回即视为本轮审批节点未处理，避免残留结论影响后续判定与展示
+  it.conclusion = ''; it.condition = ''; it.verifier = '';
+  it.decidedAt = ''; it.approverName = ''; it.approvedAt = ''; it.approvalNote = '';
   pushHistory(it, me + ' 撤回提交：待评审 → 分析完成，完善后可重新提交审批');
   persist();
   if (openId === it.code) openDrawer(it.code);
   renderPendingCount();
+  alertDialog('撤回成功', `变更 ${it.code} 已撤回至「分析完成」，可完善后重新提交审批。`);
   return true;
 }
 
 /* 流转顺序：用于判定是否跨级（rejected 与 approved 同层，视为决策结论分支） */
 const FLOW_ORDER = { draft:0, returned:0, accepted:1, analyzing:2, analysis_done:3, review:4, approved:5, rejected:5, building:6, verified:7, closed:8 };
+
+/* 审批流程主链路节点：用于「流程轨迹」弹窗展示当前节点与已完成/未到达状态
+   注：流程轨迹止于「评审决议」，实施交付/验证确认/关闭归档属旧版链路节点，已移除展示；
+       状态机中的 building/verified/closed 仍保留，用于看板统计与状态流转。 */
+const FLOW_NODES = [
+  { key:'draft',         label:'提出变更', sub:'草稿 / 退回补充' },
+  { key:'accepted',      label:'提交受理', sub:'准入判定' },
+  { key:'analyzing',     label:'影响分析', sub:'五维分析' },
+  { key:'analysis_done', label:'完成分析', sub:'分析闸通过' },
+  { key:'review',        label:'提交审批', sub:'等待 CCB 决议' },
+  { key:'approved',      label:'评审决议', sub:'通过 / 否决', alt:'rejected', altLabel:'已否决' }
+];
+
+// 打开「流程轨迹」弹窗：审批流程主链路 + 当前节点 + 全程轨迹
+function openFlowDialog(code){
+  const it = items.find(x => x.code === code);
+  if (!it) return;
+  const s = statusOf(it.status);
+  const curOrder = FLOW_ORDER[it.status] != null ? FLOW_ORDER[it.status] : 0;
+  const returned = it.status === 'returned';
+  const nodesHTML = FLOW_NODES.map(n => {
+    // 退回状态交还分析师，当前节点回到「提出变更」；否决时评审决议节点显示「已否决」
+    const isCur = it.status === n.key || (n.alt === it.status) || (returned && n.key === 'draft');
+    // 否决/退回不占用后续节点：以当前状态顺序判定已完成，后续节点自然为未到达
+    const done = !isCur && curOrder > FLOW_ORDER[n.key];
+    const cls = isCur ? 'cur' : done ? 'done' : 'todo';
+    const label = (isCur && n.alt === it.status && n.altLabel) ? n.altLabel : n.label;
+    const sub = returned && n.key === 'draft' ? '已退回，待修改后重新提交受理' : n.sub;
+    const note = isCur ? `<div class="fn-note">${esc(STATUS_TIPS[it.status] || '')}</div>` : '';
+    return `<li class="flow-node ${cls}"><span class="fn-dot"></span>
+      <div><span class="fn-name">${esc(label)}</span><span class="fn-sub">${esc(sub)}</span>${note}</div></li>`;
+  }).join('');
+  const historyHTML = (it.history || []).slice().reverse().map(h =>
+    `<li>${esc(h.txt)}<span class="tt">${esc(h.t)}</span></li>`
+  ).join('') || '<li>暂无轨迹记录</li>';
+  const meta = [
+    ['当前节点', `<span class="status-badge" style="background:${s.bg};color:${s.color}"><i></i>${s.label}</span>`],
+    ['变更等级', esc(it.grade) + ' 类'],
+    ['提出方 / 条线', esc(it.requester || '—')],
+    ['提交人', esc(it.submitterName || '—')],
+    ['审批人', esc(it.approverName || '—')],
+    ['评审结论', it.conclusion ? esc(it.conclusion) : '—'],
+    ['决议时间', esc((it.approvedAt || it.decidedAt || '').slice(0, 16) || '—')],
+    ['期望上线', esc((it.target || '').slice(0, 10) || '—')],
+    ['期望版本', esc(it.release || '—')]
+  ];
+  $('#modalRoot').innerHTML = `<div class="overlay">
+    <div class="modal" style="width:600px;">
+      <div class="modal-head"><h2>流程轨迹</h2><p>变更单 <b class="cell-code sm">${esc(it.code)}</b> · ${esc(it.title)}</p></div>
+      <div class="modal-body">
+        <div class="flow-meta">${meta.map(m => `<div class="fm">${m[0]}<b>${m[1]}</b></div>`).join('')}</div>
+        <div class="d-sec"><h4><span class="no">FLOW</span> 审批流程<span class="hint">当前：${s.label}</span></h4>
+          <ul class="flow-track">${nodesHTML}</ul></div>
+        <div class="d-sec"><h4><span class="no">TRACE</span> 变更轨迹<span class="hint">${(it.history || []).length} 条记录</span></h4>
+          <ul class="timeline">${historyHTML}</ul></div>
+      </div>
+      <div class="modal-foot"><button class="btn ghost" id="flowClose">关闭</button></div>
+    </div>
+  </div>`;
+  $('#flowClose').onclick = closeModal;
+}
+
+/* 评审纪要查看弹框：只读展示产品评审全量信息（结论/评审人/人员/结构化纪要/会签意见/TBD），各角色均可查看 */
+function openReviewMinutesDialog(code){
+  const it = items.find(x => x.code === code);
+  if (!it) return;
+  const meta = (it.reviewMeta && typeof it.reviewMeta === 'object' && !Array.isArray(it.reviewMeta)) ? it.reviewMeta : {};
+  const opinions = Array.isArray(meta.opinions) ? meta.opinions : [];
+  const hasTodos = (it.reviewTodos || []).length > 0;
+  const todosHTML = hasTodos ? it.reviewTodos.map((t, i) => {
+    const due = t.due ? ' · 截止 ' + esc(t.due) : '';
+    const owner = t.owner ? ' · 负责人 ' + esc(t.owner) : '';
+    const link = t.changeCode ? ' · 关联变更 <b class="cell-code sm">' + esc(t.changeCode) + '</b>' : '';
+    return `<div class="bg-item"><span>TBD ${String(i + 1).padStart(2, '0')}</span><p>${esc(t.item || '—')}${owner}${due}${link}</p></div>`;
+  }).join('') : '<div class="bg-item"><span>TBD 待办事项</span><p style="color:#5C7086">本次评审无 TBD 待办事项</p></div>';
+  const opinionsHTML = opinions.length ? opinions.map((o, i) =>
+    `<div class="bg-item"><span>${esc(o.name || '评审人 ' + (i + 1))}${o.stance ? ' · ' + esc(o.stance) : ''}</span><p>${esc(o.text || '（无意见内容）')}</p></div>`
+  ).join('') : '<div class="bg-item"><span>评审意见（会签）</span><p style="color:#5C7086">未登记会签意见</p></div>';
+  const metaRows = [
+    ['评审结论', it.reviewConclusion ? `<b>${esc(it.reviewConclusion)}</b>` : '—'],
+    ['评审轮次 / 方式', esc((meta.round || '—') + (meta.method ? ' · ' + meta.method : ''))],
+    ['评审人', esc(it.reviewerName || '—')],
+    ['评审时间', esc((it.reviewedAt || '').slice(0, 16) || '—')],
+    ['评审人员', esc(it.reviewStaff || '—')],
+    ['下次评审日期', esc(meta.nextDate || '—')],
+    ['提交评审', esc((it.reviewSubmitter || '—') + ((it.reviewSubmittedAt || '') ? ' · ' + it.reviewSubmittedAt.slice(0, 16) : ''))]
+  ];
+  $('#modalRoot').innerHTML = `<div class="overlay">
+    <div class="modal" style="width:680px;">
+      <div class="modal-head"><h2>评审纪要</h2><p>变更单 <b class="cell-code sm">${esc(it.code)}</b> · ${esc(it.title)}</p></div>
+      <div class="modal-body">
+        <div class="flow-meta">${metaRows.map(m => `<div class="fm">${m[0]}<b>${m[1]}</b></div>`).join('')}</div>
+        ${meta.extra ? `<div class="d-sec"><h4><span class="no">COND</span> 附加条件</h4><div class="bg-list"><div class="bg-item"><span>附加条件</span><p>${esc(meta.extra)}</p></div></div></div>` : ''}
+        <div class="d-sec"><h4><span class="no">SIGN</span> 评审意见（会签）<span class="hint">${opinions.length ? '共 ' + opinions.length + ' 条' : '无'}</span></h4>
+          <div class="bg-list">${opinionsHTML}</div></div>
+        ${meta.summary ? `<div class="d-sec"><h4><span class="no">SUM</span> 评审意见汇总</h4><div class="bg-list"><div class="bg-item"><span>意见汇总</span><p style="white-space:pre-wrap;">${esc(meta.summary)}</p></div></div></div>` : ''}
+        <div class="d-sec"><h4><span class="no">MINUTES</span> 纪要正文</h4>
+          <div class="bg-list"><div class="bg-item"><span>会议纪要</span><p style="white-space:pre-wrap;">${it.reviewMinutes ? esc(it.reviewMinutes) : '<span style="color:#5C7086">未填写会议纪要</span>'}</p></div></div></div>
+        <div class="d-sec"><h4><span class="no">TBD</span> 待办事项<span class="hint">${hasTodos ? '共 ' + it.reviewTodos.length + ' 项 · 均记录关联变更编号' : '无'}</span></h4>
+          <div class="bg-list">${todosHTML}</div></div>
+      </div>
+      <div class="modal-foot"><button class="btn ghost" id="minutesClose">关闭</button></div>
+    </div>
+  </div>`;
+  $('#minutesClose').onclick = closeModal;
+}
+
+/* 五维影响分析简表：逐维列出分析要点，并展示本变更单在对应维度已登记的关联信息 */
+function openImpactSheet(code){
+  const it = items.find(x => x.code === code);
+  if (!it) return;
+  const has = k => (it.materials || []).includes(k);
+  // 各维度从变更单现有字段归集已填信息；简表本身不额外存储，按业务口径映射展示
+  const filled = {
+    biz:  [['提出方 / 条线', it.requester], ['变更类型', it.type], ['变更主题', it.title], ['提出背景', it.basis]],
+    tech: [['影响系统 / 接口', fmtMulti(it.systems)], ['关联基线条目', fmtMulti(it.entry)], ['变更前', it.bgNow], ['变更后', it.bgImpact]],
+    test: [['工作量', it.effort ? it.effort + ' 人天' : ''], ['回归范围说明', has('regress') ? '已提供' : ''], ['期望上线', (it.target || '').slice(0, 10)]],
+    data: [['关联基线条目', fmtMulti(it.entry)], ['变更前后对照', has('diff') ? '已提供' : ''], ['期望版本', it.release]],
+    comp: [['变更等级', it.grade ? it.grade + ' 类' : ''], ['白名单', it.whitelist ? (it.wlCat || '已命中') : ''], ['紧急通道', it.emergency ? 'E-CR' : '']]
+  };
+  const cards = IMPACT_DIMS.map(d => {
+    const rows = (filled[d.key] || []).filter(r => r[1]);
+    const detail = rows.length
+      ? `<div class="impact-filled"><h5>本单已填关联信息</h5>${rows.map(r => `<div class="fm">${r[0]}<b>${esc(String(r[1]))}</b></div>`).join('')}</div>` : '';
+    return `<div class="impact-card">
+      <div class="ih"><span class="ii" style="background:${d.color};">${d.icon}</span><span class="iname">${d.name}影响分析</span></div>
+      <ul class="ibody">${d.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+      ${detail}
+    </div>`;
+  }).join('');
+  $('#modalRoot').innerHTML = `<div class="overlay">
+    <div class="modal" style="width:720px;">
+      <div class="modal-head"><h2>五维影响分析简表</h2><p>变更单 <b class="cell-code sm">${esc(it.code)}</b> · ${esc(it.title)} · ${esc(it.grade)} 类</p></div>
+      <div class="modal-body">
+        <div class="d-sec" style="margin-top:0;"><h4><span class="no">DIM</span> 分析维度<span class="hint">业务 / 技术 / 测试 / 数据 / 合规</span></h4>
+          <div class="impact-grid">${cards}</div></div>
+      </div>
+      <div class="modal-foot"><button class="btn ghost" id="impactClose">关闭</button></div>
+    </div>
+  </div>`;
+  $('#impactClose').onclick = closeModal;
+}
 
 /* 受理矩阵判定：block=true 表示该阶段明确不受理 / 非变更，属硬冲突 */
 function matrixWarning(it, target){
@@ -4033,22 +4674,27 @@ function openMoveDialog(code){
 }
 
 /* 仅这些视图与「项目阶段」直接相关，页眉才展示 S1~S4 标识；其余视图使用功能标识 */
-const STAGE_SCOPED_VIEWS = ['board','table','pending','metrics','admission'];
+const STAGE_SCOPED_VIEWS = ['board','table','pending','metrics'];
 const VIEW_KICKERS = {
+  admission:'ADMISSION · 受理判定',
   projects:'PROJECTS · 项目管理',
   params:'CONFIG · 参数配置',
   entrymap:'MAPPING · 分册映射',
+  tmpl:'TEMPLATES · 模板管理',
+  pmreview:'PRODUCT REVIEW · 待我评审',
   terms:'GLOSSARY · 术语说明'
 };
 const VIEW_META = {
   board:{ title:'评审看板', sub:'按状态汇总当前项目的变更数量，快速掌握各阶段分布。' },
-  table:{ title:'变更台账', sub:'全量 CR 台账，按等级、状态与关键字筛选，支撑度量与复盘。' },
+  table:{ title:'变更台账', sub:'仅展示左侧所选项目阶段的变更，分「待办 / 已办」查看；可按等级、状态与关键字筛选并导出。需求经理仅展示已提交审批的数据。' },
   pending:{ title:'待我审批', sub:'仅显示指派给你、等待审批的变更；提交人已勾选必需准入材料，可直接推进决策。' },
+  pmreview:{ title:'待我评审', sub:'仅显示需求经理已批准、等待产品评审的变更；点击"开始评审"录入评审结论、会议纪要与 TBD 待办事项，点击"退回"可退回需求经理。' },
   admission:{ title:'受理判定', sub:'等级 × 阶段决定是否受理；冻结期仅保留白名单例外通道，未命中一律退回。' },
   metrics:{ title:'度量看板', sub:'八项指标对照阶段目标，含变更密度熔断、超时未决与破例清单。' },
   projects:{ title:'项目管理', sub:'多项目并行跟进：每个项目独立配置需求基线、阶段起止，以及受理窗口、决策时限与本期规则。' },
   params:{ title:'参数配置', sub:'统一维护受理窗口、受理方式、决策时限、本期规则与所属分册/模块，新建或编辑项目时直接下拉选择。' },
   entrymap:{ title:'分册映射', sub:'按项目维护各分册下的基线条目（编码 / 名称 / 备注），支持搜索、增删改查与 Excel 批量导入导出。' },
+  tmpl:{ title:'模板管理', sub:'维护变更申请单模板字段：调整字段名称、控件类型与示例值，支持新增、编辑、删除与排序；配置即时生效于新建表单、模板下载与申请单回填。' },
   terms:{ title:'术语说明', sub:'CR 编号、基线、等级、状态、阶段、材料与机制术语的统一口径说明。' },
   users:{ title:'用户角色维护', sub:'查看已注册账号列表，为每位用户分配角色（只读 / 需求分析师 / 需求经理 / 管理员）。' },
   profile:{ title:'个人中心', sub:'维护头像、昵称与登录密码，切换界面主题；设置随账号同步，换设备自动恢复。' }
@@ -4098,14 +4744,22 @@ function updateView(){
   $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === currentView));
   // board 用看板；table/pending 都用台账视图（pending 是台账的特化版：只显示待自己审批的）
   const showBoard = currentView === 'board';
-  const showTable = currentView === 'table' || currentView === 'pending';
+  const showTable = currentView === 'table' || currentView === 'pending' || currentView === 'pmreview';
   $('#view-board').classList.toggle('hidden', !showBoard);
   $('#view-table').classList.toggle('hidden', !showTable);
-  ['admission','metrics','projects','params','entrymap','terms','users','profile'].forEach(v =>
+  ['admission','metrics','projects','params','entrymap','tmpl','terms','users','profile'].forEach(v =>
     $('#view-' + v).classList.toggle('hidden', currentView !== v)
   );
   // toolbar 筛选器在 board / table / pending 时都显示
   $('#toolbar').classList.toggle('hidden', !(showBoard || showTable));
+  // 待办/已办子页签仅在「变更台账」显示；看板与待我审批不显示
+  const ledgerTabs = $('#ledgerTabs');
+  if (ledgerTabs) {
+    ledgerTabs.classList.toggle('hidden', currentView !== 'table');
+    // 需求经理只看已提交审批数据：隐藏「待办」页签，仅保留「已办」
+    const todoTab = ledgerTabs.querySelector('[data-ledger="todo"]');
+    if (todoTab) todoTab.classList.toggle('hidden', myRole === 'manager' || myRole === 'product');
+  }
   // 看板仅做状态统计、pending 无新建权限 → 均隐藏"新建变更"按钮；变更台账保留入口
   const btnNew = $('#btnNew');
   if (btnNew) btnNew.classList.toggle('hidden', currentView === 'board' || currentView === 'pending' || !canCreate());
@@ -4117,9 +4771,15 @@ function updateView(){
     if (currentView === 'pending'){
       if (!canApprove()) sub = '当前账号无审批权限，此视图仅对需求经理开放。';
       else sub = '仅显示指派给你、等待审批的变更；点击"审批"按钮可填写审批意见与结论。';
+    } else if (currentView === 'pmreview'){
+      if (!canApprove()) sub = '当前账号无评审权限，此视图仅对产品经理开放。';
+      else sub = '仅显示需求经理已批准、等待产品评审的变更；点击"开始评审"录入评审结论、会议纪要与 TBD 待办事项，或"退回"退回需求经理。';
     } else {
-      if (!canSeeAll()) sub = '仅显示你本人提交的变更：完善信息并勾齐准入材料后点击「提交审批」，由需求经理审批。';
-      else if (!canApprove()) sub = '只读视图：可查看、筛选与导出数据，写操作由需求分析师与需求经理完成。';
+      // 变更台账统一口径：仅当前项目阶段；需求经理再叠加「只看已提交审批」
+      const stageTip = '仅展示当前项目阶段 ' + projectStage + ' 的变更；';
+      if (myRole === 'manager') sub = stageTip + '且仅展示需求经理已审批（已批准 / 已否决及之后）的数据，待评审数据在「待我审批」处理。';
+      else if (!canSeeAll()) sub = stageTip + '仅显示你本人提交的变更，完善信息并勾齐准入材料后可提交审批。';
+      else if (!canApprove()) sub = stageTip + '只读视图：可查看、筛选与导出数据，写操作由需求分析师与需求经理完成。';
     }
   }
   $('#pageTitle').textContent = meta.title;
@@ -4133,6 +4793,7 @@ function updateView(){
     : (VIEW_KICKERS[currentView] || 'WORKSPACE · CCB REVIEW CONSOLE');
   if (currentView === 'params') renderParams();
   if (currentView === 'entrymap') renderEntryMapPage();
+  if (currentView === 'tmpl') renderTmplPage();
   if (currentView === 'terms') renderTerms();
   if (currentView === 'users') renderUsers();
   if (currentView === 'profile') renderProfile();
@@ -4142,9 +4803,9 @@ function updateView(){
 
 function renderAll(){
   if (!project()){
-    const standalone = currentView === 'params' || currentView === 'entrymap' || currentView === 'terms' || currentView === 'users' || currentView === 'profile';
+    const standalone = currentView === 'params' || currentView === 'entrymap' || currentView === 'tmpl' || currentView === 'terms' || currentView === 'users' || currentView === 'profile';
     $('#emptyRoot').classList.toggle('hidden', standalone);
-    ['board','table','admission','metrics','projects','params','entrymap','terms','users','profile'].forEach(v => {
+    ['board','table','admission','metrics','projects','params','entrymap','tmpl','terms','users','profile'].forEach(v => {
       const el = $('#view-' + v);
       if (el) el.classList.toggle('hidden', standalone ? v !== currentView : true);
     });
@@ -4167,6 +4828,7 @@ function renderAll(){
       }
       if (currentView === 'params') renderParams();
       else if (currentView === 'entrymap') renderEntryMapPage();
+      else if (currentView === 'tmpl') renderTmplPage();
       else if (currentView === 'profile') renderProfile();
       else renderTerms();
     }else{
@@ -4560,13 +5222,13 @@ function paintEntryPopup(){
   if (!entryPopup) return;
   const inp = $('#nEntry');
   const kw = (inp ? inp.value : '').trim().toLowerCase();
-  const vol = $('#nVolume') ? $('#nVolume').value : '';
+  const vols = msValues('nVolumeTags');
   const chosen = msValues('nEntryTags');
   const hits = entryPool.filter(v => chosen.indexOf(v) < 0 && (!kw || v.toLowerCase().indexOf(kw) >= 0));
   if (!hits.length){
-    entryPopup.innerHTML = `<div class="combo-empty">${!vol
-      ? '请先选择「所属分册 / 模块」，条目将按分册筛选'
-      : (entryPool.length ? '无匹配条目，可直接手工录入' : '该分册尚未配置基线条目，可在「参数配置 → 分册映射」中添加，也可直接手工录入')}</div>`;
+    entryPopup.innerHTML = `<div class="combo-empty">${!vols.length
+      ? '请先选择「所属分册 / 模块」，条目将按所选分册筛选'
+      : (entryPool.length ? '无匹配条目，可直接手工录入' : '所选分册尚未配置基线条目，可在「参数配置 → 分册映射」中添加，也可直接手工录入')}</div>`;
     return;
   }
   entryPopup.innerHTML = hits.map((v, i) => `<div class="combo-item${i === entryActive ? ' on' : ''}" data-ev="${esc(v)}">${esc(v)}</div>`).join('');
@@ -4579,8 +5241,11 @@ function openEntryPopup(){
   const inp = $('#nEntry');
   if (!inp) return;
   closeEntryPopup();
-  const vol = $('#nVolume') ? $('#nVolume').value : '';
-  entryPool = vol ? entriesOf(vol) : [];
+  const vols = msValues('nVolumeTags');
+  // 分册可多选：候选条目池按所有已选分册合并并去重
+  const pool = [];
+  vols.forEach(v => entriesOf(v).forEach(x => { if (pool.indexOf(x) < 0) pool.push(x); }));
+  entryPool = pool;
   const r = inp.getBoundingClientRect();
   const box = document.createElement('div');
   box.className = 'combo-list';
@@ -4620,14 +5285,17 @@ function wireEntryCombo(){
     }
   };
   vol.onchange = () => {
+    // 分册多选：选中即加入标签并复位下拉，条目候选池随已选分册刷新
     const v = vol.value;
+    if (v){ msAdd('nVolumeTags', v); vol.value = ''; }
     inp.value = '';
-    inp.placeholder = v ? '选择或输入「' + v + '」基线条目' : '请先选择所属分册 / 模块';
+    inp.placeholder = msValues('nVolumeTags').length ? '选择或输入基线条目' : '请先选择所属分册 / 模块';
     if (entryPopup) openEntryPopup();
     inp.focus();
   };
-  const modal = $('#modalRoot .modal');
-  if (modal) modal.onscroll = closeEntryPopup;
+  // 滚动发生在 modal-body（弹窗已改为头部/按钮固定、内容区滚动），联想框需随之关闭
+  const modalBody = $('#modalRoot .modal .modal-body');
+  if (modalBody) modalBody.onscroll = closeEntryPopup;
   window.onresize = closeEntryPopup;
 }
 
@@ -4697,7 +5365,7 @@ function renderTerms(){
   };
 
   defs('#termBase', [
-    ['CR 编号', '变更申请单编号，格式为「项目代号-年份-四位流水号」，如 CR-XD-2026-0001；同一项目内唯一，按创建顺序递增。'],
+    ['CR 编号', '变更申请单编号，格式为「项目代号-年份-四位流水号」，如 CR-XD-2026-0001；同一项目内唯一，按创建顺序递增。提交时由系统从数据库原子取号，多人同时提交也不会重号。'],
     ['需求基线', '经批准、冻结且可追溯的需求集合，是判定「是否变更」的唯一参照；每次批准变更后升版。'],
     ['基线条目数', '当前基线包含的需求条目总数，用于计算变更率与熔断阈值（3%）。'],
     ['项目阶段', 'S1 常规期 / S2 严控期 / S3 冻结期 / S4 观察期，决定受理范围、审批层级与决策时限。']
@@ -4922,7 +5590,6 @@ function openSettings(){
       <div class="modal-foot">
         <button class="link-danger" id="sbClear">断开连接</button>
         <button class="btn ghost sm" id="sbRestore" style="margin-left:12px;">恢复本机备份</button>
-        <button class="btn ghost sm" id="sbClearDemo" style="margin-left:8px;">清除演示数据</button>
         <div style="flex:1"></div>
         <button class="btn ghost" id="sbCancel">取消</button>
         <button class="btn accent" id="sbSave">保存并连接</button>
@@ -4946,20 +5613,6 @@ function openSettings(){
     applyProject();
     renderAll();
     setSync('local', '已从本机备份恢复 ' + n + ' 条变更记录，请确认后重新连接云端。');
-  };
-  $('#sbClearDemo').onclick = () => {
-    const demo = ALL_ITEMS.filter(it => DEMO_TITLES.indexOf(it.title) >= 0);
-    if (!demo.length){ setConn('当前没有演示数据可清除。', 'err'); return; }
-    confirmDialog('清除演示数据', `将删除 ${demo.length} 条演示变更（原有变更不受影响），云端对应记录也会一并删除。继续吗？`, () => {
-      const ids = demo.map(it => it.id);
-      ALL_ITEMS = ALL_ITEMS.filter(it => ids.indexOf(it.id) < 0);
-      items = items.filter(it => ids.indexOf(it.id) < 0);
-      ids.forEach(id => syncDeleteRow(TB_CR, id));
-      try{ localStorage.removeItem(DEMO_SEED_LS); }catch(e){}
-      saveLocal();
-      closeModal();
-      renderAll();
-    });
   };
   $('#btnCopySql').onclick = () => {
     const ta = $('#sqlText');
@@ -5019,12 +5672,347 @@ function nextCode(){
   const prefix = (pr && pr.code) || 'CR';
   const year = new Date().getFullYear();
   const re = new RegExp('^' + prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-' + year + '-(\\d{4})$');
-  const nums = items.map(i => {
+  // 必须基于全量 ALL_ITEMS（而非受项目/角色过滤的 items）计算，避免可见子集漏算导致重号。
+  // 并循环跳过任何已占用编号（含历史碰撞产生的重复号），确保返回一个真正唯一的空号。
+  const used = new Set(ALL_ITEMS.map(i => {
     const m = String(i.code || '').match(re);
     return m ? parseInt(m[1], 10) : 0;
-  });
-  const n = Math.max(0, ...nums) + 1;
+  }).filter(n => n > 0));
+  let n = Math.max(0, ...used) + 1;
+  while (used.has(n)) n++;
   return prefix + '-' + year + '-' + String(n).padStart(4, '0');
+}
+// 取号后二次校验：若候选号已被 ANY 单据占用（含跨浏览器/云端不同步），继续递增到空号。
+function ensureUniqueCode(candidate){
+  const used = new Set(ALL_ITEMS.map(i => String(i.code || '')));
+  if (!used.has(candidate)) return candidate;
+  const m = String(candidate).match(/^(.*)-(\d{4})$/);
+  if (!m) return candidate;
+  const prefix = m[1];
+  let n = parseInt(m[2], 10) || 0;
+  let code;
+  do { code = prefix + '-' + String(++n).padStart(4, '0'); } while (used.has(code));
+  return code;
+}
+// 修复历史遗留的重复编号：同一编号多条时保留最早创建的一条，其余重新分配唯一空号。
+// 幂等——修复完成后不再有重复，重复执行无副作用。返回被改号的单据数组供云端同步。
+function dedupeExistingCodes(){
+  const byCode = {};
+  ALL_ITEMS.forEach(it => {
+    const c = String(it.code || '');
+    if (c) (byCode[c] = byCode[c] || []).push(it);
+  });
+  const changed = [];
+  Object.keys(byCode).forEach(code => {
+    const group = byCode[code];
+    if (group.length < 2) return;
+    group.sort((a, b) => String(a.created_at || a.created || '').localeCompare(String(b.created_at || b.created || '')));
+    const m = String(code).match(/^(.*)-(\d{4})$/);
+    const prefix = m ? m[1] : 'CR';
+    let n = m ? (parseInt(m[2], 10) || 0) : 0;
+    const used = new Set(ALL_ITEMS.map(i => String(i.code || '')));
+    group.slice(1).forEach(it => {
+      let code2, guard = 0;
+      do { code2 = prefix + '-' + String(++n).padStart(4, '0'); guard++; } while (used.has(code2) && guard < 100000);
+      used.add(code2);
+      it.code = code2;
+      changed.push(it);
+    });
+  });
+  return changed;
+}
+
+// 并发安全取号：云端已部署 next_change_code RPC 时，由数据库原子递增分配，
+// 保证多用户同时提交拿到不同流水号；未连接云端或 RPC 未部署时降级为本地计算。
+async function allocateCode(){
+  const pr = project();
+  const prefix = (pr && pr.code) || 'CR';
+  const year = new Date().getFullYear();
+  if (sb && dbMode === 'cloud'){
+    try{
+      const res = await sb.rpc('next_change_code', { p_prefix: prefix, p_year: year });
+      if (!res.error && res.data) return ensureUniqueCode(String(res.data));
+    }catch(e){}
+  }
+  return ensureUniqueCode(nextCode());
+}
+
+/* ========== 变更申请单：模板下载 / 上传解析 / 自动回填 ==========
+   模板为两列「字段名 | 填写值」，字段名支持中文标签与别名。
+   上传后按映射回填新建弹框各控件（文本/下拉/日期/数字/多选/复选框），
+   解析结果不落库，仅作为填写辅助；附件信息在弹框内展示并可删除。       */
+const CR_FORM_HEADERS = ['字段名', '填写值'];
+// label 与新建弹框字段一一对应；sample 为模板示例值；type 决定回填方式
+const CR_FORM_DEFS = [
+  { label:'变更主题',            id:'nTitle',    type:'text',   sample:'一句话说明改什么，例如：授信审批流增加风险经理复核节点' },
+  { label:'变更等级',            id:'nGrade',    type:'select', sample:'A' },
+  { label:'变更类型',            id:'nType',     type:'select', sample:'修改' },
+  { label:'项目阶段',            id:'nStage',    type:'select', sample:'S1' },
+  { label:'提出方 / 条线',        id:'nRequester',type:'text',   sample:'信贷业务部 · 李静' },
+  { label:'所属分册 / 模块',      id:'nVolume',   type:'multi',  sample:'信贷管理、合同管理' },
+  { label:'关联基线条目',        id:'nEntry',    type:'multi',  sample:'SXGL-0001、SXGL-0002' },
+  { label:'影响系统 / 接口',      id:'nSystems',  type:'multi',  sample:'信贷管理系统、核心系统' },
+  { label:'工作量（人天）',       id:'nEffort',   type:'number', sample:'5' },
+  { label:'提出日期',            id:'nCreated',  type:'date',   sample:'2026-12-15' },
+  { label:'期望上线日期',        id:'nTarget',   type:'date',   sample:'2026-12-31' },
+  { label:'期望上线版本',        id:'nRelease',  type:'select', sample:'本版本' },
+  { label:'提出变更背景',        id:'nBasis',    type:'text',   sample:'根据 XX 制度第 X 条 / 监管文号' },
+  { label:'业务现状',            id:'nBgNow',    type:'text',   sample:'当前由人工处理，涉及信贷系统与核心系统' },
+  { label:'不变更产生影响 / 变更原因', id:'nBgImpact', type:'text', sample:'不变更将导致合规风险与资金损失' },
+  { label:'破例类型',            id:'nWl',       type:'select', sample:'监管强制' },
+  { label:'紧急变更',            id:'nEmergency',type:'bool',   sample:'否' }
+];
+const CR_FORM_ALIASES = {
+  '主题':'nTitle','变更标题':'nTitle',
+  '等级':'nGrade','变更等级':'nGrade',
+  '类型':'nType',
+  '阶段':'nStage','项目阶段':'nStage','提出阶段':'nStage',
+  '提出方':'nRequester','条线':'nRequester','提出方条线':'nRequester',
+  '分册':'nVolume','模块':'nVolume','所属分册':'nVolume','所属模块':'nVolume',
+  '基线条目':'nEntry','关联基线':'nEntry','关联条目':'nEntry',
+  '影响系统':'nSystems','接口':'nSystems','系统':'nSystems',
+  '工作量':'nEffort','人天':'nEffort',
+  '提出日期':'nCreated','创建日期':'nCreated',
+  '上线日期':'nTarget','期望上线':'nTarget',
+  '上线版本':'nRelease','版本':'nRelease',
+  '变更背景':'nBasis','背景':'nBasis',
+  '现状':'nBgNow',
+  '变更原因':'nBgImpact','不变更影响':'nBgImpact','影响':'nBgImpact',
+  '破例':'nWl','白名单':'nWl','冻结期破例':'nWl',
+  '紧急':'nEmergency','E-CR':'nEmergency'
+};
+/* ---------- 模板管理：变更申请单模板字段（需求经理维护） ----------
+   存储策略：本地 localStorage 常驻 + 云端 param_options 表单行（key=crform，value=JSON），
+   与码值参数共用一张表，表结构与 RLS 均无需变更 */
+const CRFORM_LS = 'cr-workbench-crform';
+const CRFORM_CLOUD_KEY = 'crform';
+const CRFORM_TYPES = [['text','文本'],['number','数字'],['date','日期'],['select','下拉']];
+let CR_FORM_FIELDS = (() => {
+  try{
+    const raw = localStorage.getItem(CRFORM_LS);
+    const arr = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(arr) && arr.length) return arr;
+  }catch(e){}
+  return CR_FORM_DEFS.map(d => Object.assign({}, d));
+})();
+function crFormSaveLocal(){
+  try{ localStorage.setItem(CRFORM_LS, JSON.stringify(CR_FORM_FIELDS)); }catch(e){}
+}
+function crFormNewId(){
+  let i = 1, id;
+  do { id = 'nC' + i; i++; } while (CR_FORM_FIELDS.some(f => f.id === id));
+  return id;
+}
+function crFormTypeLabel(t){
+  const m = CRFORM_TYPES.find(x => x[0] === t);
+  return m ? m[1] : '文本';
+}
+async function cloudFormSave(){
+  if (!canManageConfig()) return;
+  if (dbMode !== 'cloud' || !sb) return;
+  setSync('syncing');
+  // 同 key 旧行先删后写，保证整份配置原子替换
+  const del = await sb.from(TB_PARAM).delete().eq('key', CRFORM_CLOUD_KEY);
+  if (del.error){ setSync('error', '模板配置同步失败：' + del.error.message); return; }
+  const res = await sb.from(TB_PARAM).upsert({ key: CRFORM_CLOUD_KEY, value: JSON.stringify(CR_FORM_FIELDS), sort: 0 });
+  if (res.error) setSync('error', '模板配置同步失败：' + res.error.message);
+  else setSync('ok');
+}
+function crFormPersist(){
+  crFormSaveLocal();
+  cloudFormSave();
+  renderTmplPage();
+}
+function crFormMove(i, d){
+  const j = i + d;
+  if (j < 0 || j >= CR_FORM_FIELDS.length) return;
+  const t = CR_FORM_FIELDS[i];
+  CR_FORM_FIELDS[i] = CR_FORM_FIELDS[j];
+  CR_FORM_FIELDS[j] = t;
+  crFormPersist();
+}
+function crFormDeleteField(i){
+  const f = CR_FORM_FIELDS[i];
+  if (!f) return;
+  confirmDialog('删除模板字段', '确定删除字段「' + f.label + '」吗？新建表单与申请单模板将不再包含该字段；已登记变更的历史数据不受影响。', () => {
+    CR_FORM_FIELDS.splice(i, 1);
+    crFormPersist();
+  });
+}
+function crFormReset(){
+  confirmDialog('恢复默认模板', '将把变更申请单模板恢复为系统默认字段，自定义新增的字段会被清空（已登记的变更不受影响）。继续吗？', () => {
+    CR_FORM_FIELDS = CR_FORM_DEFS.map(d => Object.assign({}, d));
+    crFormPersist();
+  });
+}
+function openTmplFieldDialog(idx){
+  if (!canManageConfig()) return denyEdit('config');
+  const editing = idx >= 0 ? CR_FORM_FIELDS[idx] : null;
+  const f = editing || { label:'', type:'text', sample:'', opts:[] };
+  const typeOpts = CRFORM_TYPES.map(([v, n]) => `<option value="${v}"${v === (f.type || 'text') ? ' selected' : ''}>${n}</option>`).join('');
+  $('#modalRoot').innerHTML = `<div class="overlay">
+    <div class="modal" style="width:460px;">
+      <div class="modal-head"><h2>${editing ? '编辑模板字段' : '新增模板字段'}</h2><p>字段名称将作为申请单 Excel 模板的行名与新建表单的标签，保存后立即生效。</p></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="full"><label>字段名称 *</label><input type="text" id="tfLabel" value="${esc(f.label)}" placeholder="例如：客户经理" /></div>
+          <div><label>控件类型</label><select id="tfType">${typeOpts}</select></div>
+          <div><label>示例值</label><input type="text" id="tfSample" value="${esc(f.sample || '')}" placeholder="用于模板示例" /></div>
+          <div class="full hidden" id="tfOptsRow"><label>下拉选项（用顿号或逗号分隔）</label><input type="text" id="tfOpts" value="${esc((f.opts || []).join('、'))}" placeholder="选项A、选项B、选项C" /></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" id="tfCancel">取消</button>
+        <button class="btn accent" id="tfOk">保存</button>
+      </div>
+    </div>
+  </div>`;
+  const syncType = () => { $('#tfOptsRow').classList.toggle('hidden', $('#tfType').value !== 'select'); };
+  $('#tfType').onchange = syncType;
+  syncType();
+  $('#tfCancel').onclick = closeModal;
+  $('#tfOk').onclick = () => {
+    const label = $('#tfLabel').value.trim();
+    if (!label){ $('#tfLabel').style.borderColor = 'var(--accent)'; $('#tfLabel').focus(); return; }
+    if (CR_FORM_FIELDS.some((x, i) => x.label === label && i !== idx)){ alertDialog('字段重复', '已存在同名字段「' + label + '」，请更换字段名称。'); return; }
+    const type = $('#tfType').value;
+    const nf = {
+      id: editing ? f.id : crFormNewId(),
+      label,
+      type,
+      sample: $('#tfSample').value.trim()
+    };
+    if (type === 'select') nf.opts = $('#tfOpts').value.split(/[、,，]/).map(s => s.trim()).filter(Boolean);
+    if (editing) nf.custom = !!f.custom; else nf.custom = true;
+    if (editing) CR_FORM_FIELDS[idx] = nf;
+    else CR_FORM_FIELDS.push(nf);
+    closeModal();
+    crFormPersist();
+  };
+}
+function renderTmplPage(){
+  const body = $('#tmplBody');
+  if (!body) return;
+  const canEdit = canManageConfig();
+  const hint = $('#tmplHint');
+  if (hint) hint.textContent = '共 ' + CR_FORM_FIELDS.length + ' 个字段' + (canEdit ? '' : ' · 仅需求经理可维护');
+  body.innerHTML = CR_FORM_FIELDS.length ? CR_FORM_FIELDS.map((f, i) => `<tr data-ti="${i}">
+    <td><span class="cell-num">${i + 1}</span></td>
+    <td>${esc(f.label)}</td>
+    <td>${esc(crFormTypeLabel(f.type))}</td>
+    <td style="white-space:normal;max-width:320px;">${esc(f.type === 'select' ? ((f.opts || []).join('、') || '—') : (f.sample || '—'))}</td>
+    <td>${f.custom ? '<span class="pill">自定义</span>' : '<span class="pill wl">内置</span>'}</td>
+    <td class="col-action">${canEdit ? `<button class="btn ghost sm" data-tup="${i}" title="上移"${i === 0 ? ' disabled style="opacity:.35;"' : ''}>↑</button>
+      <button class="btn ghost sm" data-tdown="${i}" title="下移"${i === CR_FORM_FIELDS.length - 1 ? ' disabled style="opacity:.35;"' : ''}>↓</button>
+      <button class="btn ghost sm" data-tedit="${i}">编辑</button>
+      <button class="btn ghost sm js-tmpl-del" data-tdel="${i}">删除</button>` : '<span style="color:#5C7086">只读</span>'}</td>
+  </tr>`).join('') : '<tr><td colspan="6" class="empty-line">暂无字段：请「恢复默认」或「新增字段」。</td></tr>';
+  $$('#tmplBody [data-tup]').forEach(b => b.onclick = () => crFormMove(Number(b.dataset.tup), -1));
+  $$('#tmplBody [data-tdown]').forEach(b => b.onclick = () => crFormMove(Number(b.dataset.tup || b.dataset.tdown), 1));
+  $$('#tmplBody [data-tedit]').forEach(b => b.onclick = () => openTmplFieldDialog(Number(b.dataset.tedit)));
+  $$('#tmplBody [data-tdel]').forEach(b => b.onclick = () => crFormDeleteField(Number(b.dataset.tdel)));
+  const btnAdd = $('#tmplAdd'), btnReset = $('#tmplReset'), btnDl = $('#tmplDownload');
+  if (btnAdd) btnAdd.onclick = () => openTmplFieldDialog(-1);
+  if (btnReset) btnReset.onclick = crFormReset;
+  if (btnDl) btnDl.onclick = downloadCRFormTemplate;
+}
+function resolveCRFormField(label){
+  const s = String(label || '').trim();
+  if (!s) return null;
+  const compact = s.replace(/[\s\/·（）()]/g, '');
+  let def = CR_FORM_FIELDS.find(d => d.label === s || d.label.replace(/[\s\/·（）()]/g,'') === compact);
+  if (def) return def;
+  const id = CR_FORM_ALIASES[s] || CR_FORM_ALIASES[compact];
+  if (id) return CR_FORM_FIELDS.find(d => d.id === id) || null;
+  // 直接以字段 id 指定（如 nTitle）
+  def = CR_FORM_FIELDS.find(d => d.id.toLowerCase() === s.toLowerCase());
+  return def || null;
+}
+function downloadCRFormTemplate(){
+  const rows = CR_FORM_FIELDS.map(d => [d.label, d.sample]);
+  saveBytes(buildSimpleXlsx(CR_FORM_HEADERS, rows, '变更申请单'), '变更申请单模板.xlsx');
+}
+function _crSetFormMsg(text, bad){
+  const el = $('#formAttachMsg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.style.color = bad ? 'var(--danger)' : 'var(--muted)';
+}
+function _crFillSelect(id, val){
+  const el = $('#' + id);
+  if (!el) return false;
+  const opts = Array.from(el.options);
+  let hit = opts.find(o => o.value === val || o.textContent.trim() === val);
+  if (!hit) hit = opts.find(o => o.textContent.indexOf(val) >= 0);
+  if (hit){ el.value = hit.value; return true; }
+  // 值不在码值表中：动态加入一个选项，避免数据丢失
+  const op = document.createElement('option');
+  op.value = val; op.textContent = val;
+  el.appendChild(op); el.value = val;
+  return true;
+}
+function _crFillOne(def, raw){
+  const val = String(raw == null ? '' : raw).trim();
+  if (!val) return false;
+  const id = def.id;
+  // 多选填充的是 tags 容器，与 combo 输入框是否存在无关，优先处理
+  if (def.type === 'multi'){
+    const boxId = id === 'nEntry' ? 'nEntryTags' : (id === 'nVolume' ? 'nVolumeTags' : 'nSystemsTags');
+    const parts = val.split(/[、,，|｜;；\n]+/).map(x => x.trim()).filter(Boolean);
+    msRender(boxId, parts);
+    return parts.length > 0;
+  }
+  const el = $('#' + id);
+  if (!el) return false;
+  if (def.type === 'bool'){
+    el.checked = /^(是|Y|yes|true|1|√)$/i.test(val);
+    return true;
+  }
+  if (def.type === 'select') return _crFillSelect(id, val);
+  if (def.type === 'date'){
+    const m = val.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+    el.value = m ? `${m[1]}-${('0'+m[2]).slice(-2)}-${('0'+m[3]).slice(-2)}` : val;
+    return true;
+  }
+  if (def.type === 'number'){
+    const n = Number(String(val).replace(/[^\d.\-]/g, ''));
+    el.value = isNaN(n) ? '' : n;
+    return true;
+  }
+  el.value = val;
+  return true;
+}
+async function handleCRFormUpload(file){
+  if (!file) return;
+  const name = file.name || '变更申请单';
+  const chip = $('#formAttachName');
+  if (chip) chip.textContent = name;
+  const box = $('#formAttach');
+  if (box) box.classList.remove('hidden');
+  const lower = name.toLowerCase();
+  if (file.size > 2 * 1024 * 1024){ _crSetFormMsg('文件过大（>2MB），请精简后重试', true); return; }
+  let grid;
+  try{
+    if (lower.endsWith('.csv')) grid = parseCsvText(await file.text());
+    else if (lower.endsWith('.xlsx')) grid = await parseXlsx(await file.arrayBuffer());
+    else { _crSetFormMsg('格式不支持，仅支持 .xlsx 与 .csv', true); return; }
+  }catch(e){ _crSetFormMsg('解析失败：' + (e && e.message ? e.message : '文件内容异常'), true); return; }
+  let recs = grid.filter(r => r && r.some(v => String(v || '').trim()));
+  if (recs.length && /字段名/.test(String(recs[0][0] || ''))) recs = recs.slice(1);
+  let filled = 0, unknown = [];
+  recs.forEach(r => {
+    const def = resolveCRFormField(r[0]);
+    if (!def){ if (String(r[0] || '').trim()) unknown.push(String(r[0]).trim()); return; }
+    if (_crFillOne(def, r[1])) filled++;
+  });
+  _crSetFormMsg(`已回填 ${filled} 个字段${unknown.length ? ' · 未识别：' + unknown.slice(0,4).join('、') : ''} · 请核对后提交`, unknown.length > 0);
+}
+function clearCRFormUpload(){
+  const inp = $('#formFile'); if (inp) inp.value = '';
+  const box = $('#formAttach'); if (box) box.classList.add('hidden');
+  const chip = $('#formAttachName'); if (chip) chip.textContent = '';
+  _crSetFormMsg('');
+  // 仅移除附件，不撤销已回填的数据（用户可能已在此基础上修改）
 }
 
 function openNewModal(){
@@ -5038,19 +6026,52 @@ function openNewModal(){
   const sysOpts = pick(paramLib.system, SYSTEM_DEFAULTS).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
   const releaseOpts = pick(paramLib.release, RELEASE_DEFAULTS).map(v => `<option value="${esc(v)}"${v === '本版本' ? ' selected' : ''}>${esc(v)}</option>`).join('');
   const wlOpts = ['<option value="">无（不属例外通道）</option>'].concat(pick(paramLib.whitelist, WHITELIST).map(w => `<option value="${esc(w)}">${esc(w)}</option>`)).join('');
+  // 模板管理维护的自定义字段：追加在固定字段之后
+  const customHtml = CR_FORM_FIELDS.filter(f => f.custom).map(f => {
+    if (f.type === 'select'){
+      const copts = ['<option value=""></option>'].concat((f.opts || []).map(v => `<option value="${esc(v)}">${esc(v)}</option>`));
+      return `<div><label>${esc(f.label)}</label><select id="${f.id}">${copts.join('')}</select></div>`;
+    }
+    if (f.type === 'number') return `<div><label>${esc(f.label)}</label><input type="number" id="${f.id}" /></div>`;
+    if (f.type === 'date') return `<div><label>${esc(f.label)}</label><input type="date" id="${f.id}" /></div>`;
+    return `<div><label>${esc(f.label)}</label><input type="text" id="${f.id}" placeholder="${esc(f.sample || '')}" /></div>`;
+  }).join('');
+  // 项目阶段：码值来自参数配置 stage 项（默认 S1~S4），默认选中左侧当前阶段；必输，含空占位
+  const stageVals = pick(paramLib.stage, STAGE_KEYS);
+  const stageOpts = ['<option value="">请选择项目阶段</option>'].concat(stageVals.map(v =>
+    `<option value="${esc(v)}"${v === projectStage ? ' selected' : ''}>${esc(v)}${(STAGE_DEFAULTS[v] || STAGES[v]) ? ' · ' + esc(((STAGES[v] || STAGE_DEFAULTS[v]).name)) : ''}</option>`
+  )).join('');
   $('#modalRoot').innerHTML = `<div class="overlay">
     <div class="modal">
-      <div class="modal-head">
-        <h2>提出变更申请</h2>
-        <p>变更单号 <b class="cell-code sm">${code}</b> · ${esc((project() || {}).name || '')} · 提报阶段 ${projectStage} ${STAGE_DEFAULTS[projectStage].name} · 材料不齐不予受理</p>
+      <div class="modal-head with-tools">
+        <div class="mh-main">
+          <h2>提出变更申请</h2>
+          <p>变更单号 <b class="cell-code sm">${code}</b>（提交时由系统最终确认） · ${esc((project() || {}).name || '')} · 提报阶段 ${projectStage} ${STAGE_DEFAULTS[projectStage].name} · 材料不齐不予受理</p>
+        </div>
+        <div class="mh-tools">
+          <button class="btn ghost sm" id="btnFormTpl" title="下载变更申请单 Excel 模板">下载模板</button>
+          <button class="btn ghost sm" id="btnFormUpload" title="上传已填写的变更申请单，自动回填表单">上传申请单</button>
+          <input type="file" id="formFile" accept=".xlsx,.csv" style="display:none" />
+        </div>
+        <div class="form-attach hidden" id="formAttach">
+          <span class="fa-chip">申请单：<b id="formAttachName"></b></span>
+          <button class="btn ghost sm" id="btnFormDel" title="删除已上传的申请单">删除</button>
+          <span class="fa-msg" id="formAttachMsg"></span>
+        </div>
       </div>
       <div class="modal-body">
         <div class="form-grid">
           <div class="full"><label>变更主题 *</label><input type="text" id="nTitle" placeholder="一句话说明改什么，例如：授信审批流增加风险经理复核节点" /></div>
           <div><label>变更等级（需求管理组初判）</label><select id="nGrade">${gradeOpts}</select></div>
           <div><label>变更类型</label><select id="nType">${typeOpts}</select></div>
+          <div><label>项目阶段 *</label><select id="nStage">${stageOpts}</select></div>
           <div><label>提出方 / 条线 *</label><input type="text" id="nRequester" placeholder="例如：信贷业务部 · 李静" /></div>
-          <div><label>所属分册 / 模块</label><select id="nVolume"><option value="">（未选择）</option>${volOpts}</select></div>
+          <div><label>所属分册 / 模块（可多选）</label>
+            <div class="ms-field" id="nVolumeField" onclick="if(event.target===this)document.getElementById('nVolume').focus()">
+              <div class="ms-tags" id="nVolumeTags"></div>
+              <select id="nVolume"><option value="">选择后添加…</option>${volOpts}</select>
+            </div>
+          </div>
           <div><label>关联基线条目 *（可多选）</label>
             <div class="ms-field" id="nEntryField">
               <div class="ms-tags" id="nEntryTags"></div>
@@ -5075,6 +6096,7 @@ function openNewModal(){
           <div class="full"><label>业务现状</label><textarea id="nBgNow" rows="3" placeholder="描述当前的做法与流程：现在业务是如何运转的，涉及哪些系统、环节与角色"></textarea></div>
           <div class="full"><label>不变更产生影响 / 变更原因</label><textarea id="nBgImpact" rows="3" placeholder="说明变更原因，以及如果不做本次变更会带来哪些风险或损失：例如合规风险、资金损失、客户投诉、效率损耗等"></textarea></div>
           <div><label>破例类型（冻结期）</label><select id="nWl">${wlOpts}</select></div>
+          ${customHtml}
           <label class="checkline full" style="border-top:0;padding-top:2px;">
             <input type="checkbox" id="nEmergency" />
             <span>按紧急变更（E-CR）处理<small>仅限生产 P1/P2 故障、监管限时整改；24 小时内实施，5 个工作日内补审。</small></span>
@@ -5089,57 +6111,81 @@ function openNewModal(){
     </div>
   </div>`;
   $('#nCancel').onclick = closeModal;
+  // 变更申请单：模板下载 / 上传回填 / 删除附件（反馈用弹框内提示，避免覆盖 modalRoot 丢失已填数据）
+  $('#btnFormTpl').onclick = downloadCRFormTemplate;
+  $('#btnFormUpload').onclick = () => $('#formFile').click();
+  $('#formFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (f) handleCRFormUpload(f); e.target.value = ''; };
+  $('#btnFormDel').onclick = clearCRFormUpload;
   // 遮罩点击不再关闭弹框：仅通过「取消 / 关闭」按钮关闭，避免误操作丢失填写内容
   wireEntryCombo();
   $('#nSystems').onchange = e => { if (e.target.value){ msAdd('nSystemsTags', e.target.value); e.target.value = ''; } };
   // mode: 'draft'=暂存草稿 / 'analyzing'=提交受理（进入分析阶段，仍在分析师名下）
-  const saveNew = mode => {
+  let saving = false;
+  const saveNew = async mode => {
+    if (saving) return;
     const title = $('#nTitle').value.trim();
     const requester = $('#nRequester').value.trim();
+    const stage = $('#nStage').value;
     const entry = joinMulti(msValues('nEntryTags'));
-    if (!title || !requester || !entry){
-      ['nTitle','nRequester'].forEach(id => {
+    if (!title || !requester || !entry || !stage){
+      ['nTitle','nRequester','nStage'].forEach(id => {
         const el = $('#' + id);
-        if (!el.value.trim()) el.style.borderColor = 'var(--accent)';
+        if (el && !el.value.trim()) el.style.borderColor = 'var(--accent)';
       });
       if (!entry){ const box = $('#nEntryField'); if (box) box.style.borderColor = 'var(--accent)'; }
       return;
     }
-    const wl = $('#nWl').value;
-    const status = mode;
-    const isSubmit = status !== 'draft';
-    const me = currentName() || ((currentUser && currentUser.email) || '');
-    const it = {
-      id: uid(), project_id: currentProjectId,
-      code, title, requester, entry,
-      volume: $('#nVolume').value,
-      grade: $('#nGrade').value,
-      type: $('#nType').value,
-      systems: joinMulti(msValues('nSystemsTags')),
-      effort: Number($('#nEffort').value) || 0,
-      created: $('#nCreated').value || todayISO(),
-      target: $('#nTarget').value || '',
-      release: $('#nRelease').value || '本版本',
-      basis: $('#nBasis').value.trim(),
-      bgNow: $('#nBgNow').value.trim(),
-      bgImpact: $('#nBgImpact').value.trim(),
-      status, stage: projectStage,
-      whitelist: !!wl, wlCat: wl,
-      emergency: $('#nEmergency').checked,
-      retries: 0, materials: [], history: [],
-      submitterId: (currentUser && currentUser.id) || '',
-      submitterName: me,
-      submitterMail: (currentUser && currentUser.email) || '',
-      submittedAt: isSubmit ? stampNow() : '',
-      approverName: '', approvedAt: '', approvalNote: ''
-    };
-    pushHistory(it, isSubmit ? (me + ' 提交受理：进入分析阶段（仍由需求分析师跟进）') : (me + ' 暂存草稿：待完善后提交受理'));
-    ALL_ITEMS.unshift(it);
-    items.unshift(it);
-    persistItem(it);
-    closeModal();
-    renderAll();
-    openDrawer(code);
+    saving = true;
+    try{
+      // 提交瞬间才从数据库原子取号，避免弹窗打开期间他人已占用同一流水号
+      const finalCode = await allocateCode();
+      const wl = $('#nWl').value;
+      // 模板管理自定义字段：以字段名为键收集填写值
+      const custom = {};
+      CR_FORM_FIELDS.filter(f => f.custom).forEach(f => {
+        const el = $('#' + f.id);
+        const v = el ? (el.value || '').trim() : '';
+        if (v) custom[f.label] = v;
+      });
+      const status = mode;
+      const isSubmit = status !== 'draft';
+      const me = currentName() || ((currentUser && currentUser.email) || '');
+      const it = {
+        id: uid(), project_id: currentProjectId,
+        code: finalCode, title, requester, entry,
+        volume: joinMulti(msValues('nVolumeTags')),
+        grade: $('#nGrade').value,
+        type: $('#nType').value,
+        systems: joinMulti(msValues('nSystemsTags')),
+        effort: Number($('#nEffort').value) || 0,
+        created: $('#nCreated').value || todayISO(),
+        target: $('#nTarget').value || '',
+        release: $('#nRelease').value || '本版本',
+        basis: $('#nBasis').value.trim(),
+        bgNow: $('#nBgNow').value.trim(),
+        bgImpact: $('#nBgImpact').value.trim(),
+        status, stage,
+        whitelist: !!wl, wlCat: wl,
+        emergency: $('#nEmergency').checked,
+        custom,
+        retries: 0, materials: [], history: [],
+        submitterId: (currentUser && currentUser.id) || '',
+        submitterName: me,
+        submitterMail: (currentUser && currentUser.email) || '',
+        submittedAt: isSubmit ? stampNow() : '',
+        approverName: '', approvedAt: '', approvalNote: ''
+      };
+      pushHistory(it, isSubmit ? (me + ' 提交受理：进入分析阶段（仍由需求分析师跟进）') : (me + ' 暂存草稿：待完善后提交受理'));
+      ALL_ITEMS.unshift(it);
+      items.unshift(it);
+      persistItem(it);
+      closeModal();
+      renderAll();
+      openDrawer(finalCode);
+    }catch(e){
+      saving = false;
+      setSync('error', '保存变更失败：' + ((e && e.message) || '未知错误'));
+    }
   };
   $('#nDraft').onclick = () => saveNew('draft');
   $('#nSave').onclick = () => saveNew('analyzing');
@@ -5179,6 +6225,12 @@ $$('.tab').forEach(tab => tab.onclick = () => {
 $('#filterGrade').onchange = e => { filterGrade = e.target.value; renderBoard(); renderTable(); };
 $('#filterStatus').onchange = e => { filterStatus = e.target.value; renderBoard(); renderTable(); };
 $('#search').oninput = e => { searchText = e.target.value; renderBoard(); renderTable(); };
+// 变更台账「待办 / 已办」子页签切换
+$$('#ledgerTabs button').forEach(b => b.onclick = () => {
+  // 需求经理强制停留在「已办」：即便待办按钮被脚本触发也不切到未提交审批数据
+  if (myRole === 'manager' && b.dataset.ledger === 'todo') return;
+  ledgerTab = b.dataset.ledger; renderTable();
+});
 $('#termSearch').oninput = () => applyTermFilter();
 $('#termClear').onclick = () => { $('#termSearch').value = ''; applyTermFilter(); };
 $('#paramSearch').oninput = () => applyParamFilter();
@@ -5222,9 +6274,9 @@ let suppressAutoEnter = false;
    来源优先级：profiles 表 → user_metadata.role → 本机缓存 → analyst（最小权限）
    ============================================================ */
 const ROLE_LS = 'cr-workbench-role';
-const ROLE_META = { viewer:'只读', analyst:'需求分析师', manager:'需求经理', admin:'管理员' };
-const ROLE_SHORT = { viewer:'只读', analyst:'分析师', manager:'经理', admin:'管理员' };
-const ROLE_RANK = { viewer:0, analyst:1, manager:2, admin:3 };
+const ROLE_META = { viewer:'只读', analyst:'需求分析师', manager:'需求经理', product:'产品经理', admin:'管理员' };
+const ROLE_SHORT = { viewer:'只读', analyst:'分析师', manager:'经理', product:'产品', admin:'管理员' };
+const ROLE_RANK = { viewer:0, analyst:1, manager:2, product:2, admin:3 };
 let myRole = 'analyst';
 
 const roleRank = () => (ROLE_RANK[myRole] == null ? 1 : ROLE_RANK[myRole]);
@@ -5266,15 +6318,39 @@ function canSubmit(it){
   return isOwner(it);
 }
 function canWithdraw(it){
+  // 撤回规则：仅「已提交审批、进入待评审（review）」且「需求经理尚未处理」的变更可撤回。
+  // 判据以状态机为唯一可信来源：经理一旦审批（通过→approved / 否决→rejected /
+  // 退回→returned），状态都会立刻离开 review。因此「状态仍为 review」本身就等价于
+  // 「下一审批节点尚未处理」，无需再从轨迹文本或审批字段反推。
+  // —— 旧实现靠扫描 history 里的"评审结论/审批结论"字样 + 分钟级时间字符串比较，
+  //    退回补充遗留的旧"审批结论：退回补充"轨迹只读不删，与本轮重新提交同分钟时会被
+  //    误判为"经理已审批"，导致本应可撤回的单据按钮被置灰。已移除该脆弱判据。
   if (!it || it.status !== 'review') return false;
-  if (roleRank() < 1) return false;
-  return canApprove() || isOwner(it);
+  if (roleRank() < 1) return false; // 只读角色（viewer）不可撤回
+  return true;
 }
 function canDeleteItem(it){
   if (!it) return false;
-  // 需求经理只负责审批流转，不提供删除入口；管理员可删除任意单据，分析师仅可删除本人草稿/退回件
+  // 需求经理只负责审批流转，不提供删除入口；只读角色仅查看；管理员可删除任意单据；分析师可删除草稿/退回件。
   if (myRole === 'admin') return true;
-  return isOwner(it) && ['draft','returned'].includes(it.status);
+  if (myRole !== 'analyst') return false;
+  // 分析师可见的 items 在 loadData 阶段已按 isOwner 过滤（只能看到本人提交的单据），
+  // 详情抽屉的单据也来自 items，因此此处不再重复 isOwner 判断——重复判断在 currentUser
+  // 异步登录/字段缺失时会误判，导致本应显示的草稿「删除」按钮消失（2026-12-15 修复）。
+  return ['draft','returned'].includes(it.status);
+}
+
+// 删除变更公共逻辑：详情抽屉「删除」与台账待办页签「删除草稿」共用，确保确认、同步、刷新口径一致。
+function deleteCR(it, fromDrawer){
+  if (!it || !canDeleteItem(it)) return denyEdit('delete');
+  confirmDialog('删除变更', `确定删除「${it.code}」？删除后不可恢复，台账与度量将同步更新。`, () => {
+    ALL_ITEMS = ALL_ITEMS.filter(x => x.id !== it.id);
+    items = items.filter(x => x.id !== it.id);
+    syncDeleteRow(TB_CR, it.id);
+    saveLocal();
+    if (fromDrawer) closeDrawer();
+    renderAll();
+  });
 }
 
 function setRole(role){
@@ -5318,10 +6394,18 @@ function syncNavGroups(){
 
 function renderPendingCount(){
   const el = $('#pendingCount');
-  if (!el) return;
-  const n = pendingCount();
-  el.textContent = n;
-  el.classList.toggle('zero', n === 0);
+  if (el){
+    const n = pendingCount();
+    el.textContent = n;
+    el.classList.toggle('zero', n === 0);
+  }
+  // 产品经理「待我评审」计数
+  const pm = $('#pmReviewCount');
+  if (pm){
+    const n = pmReviewCount();
+    pm.textContent = n;
+    pm.classList.toggle('zero', n === 0);
+  }
 }
 
 function pendingCount(){
@@ -5330,11 +6414,18 @@ function pendingCount(){
   return items.filter(it => it.status === 'review' && it.assigneeId === me).length;
 }
 
+/* 待我评审：全部待产品评审数据（不指派，产品经理/管理员全员可见） */
+function pmReviewCount(){
+  if (myRole !== 'product' && myRole !== 'admin') return 0;
+  return items.filter(it => it.status === 'pre_review').length;
+}
+
 function denyEdit(kind){
   const map = {
     create:'当前账号没有新建变更的权限。仅需求分析师和管理员可提报变更，需求经理负责审批流转。',
     edit:'该变更不属于你，或已提交审批无法继续编辑。需求分析师只能编辑本人尚未提交的草稿。',
     submit:'只能提交本人尚未提交的草稿，且提交前需在「准入材料」中勾齐必需项。',
+    withdraw:'仅可撤回已提交成功、且需求经理尚未审批的变更；草稿或经理已处理的变更不可撤回。',
     approve:'审批由「需求经理」完成，当前账号没有审批权限。',
     config:'项目、参数配置与分册映射由「需求经理」维护，当前账号仅可查看。',
     delete:'只能删除本人的草稿或退回件；需求经理不提供删除入口，其他单据请联系管理员处理。'

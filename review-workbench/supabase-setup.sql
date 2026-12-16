@@ -41,6 +41,17 @@ create table if not exists change_requests (
   retries int default 0,
   materials jsonb default '[]'::jsonb,
   history jsonb default '[]'::jsonb,
+  custom jsonb default '{}'::jsonb,
+  review_submitted_at timestamptz,
+  review_submitter text,
+  reviewer_id uuid,
+  reviewer_name text,
+  reviewed_at timestamptz,
+  review_conclusion text,
+  review_minutes text,
+  review_staff text,
+  review_todos jsonb default '[]'::jsonb,
+  review_meta jsonb default '{}'::jsonb,
   created_at timestamptz default now()
 );
 
@@ -85,7 +96,7 @@ grant select, insert, update, delete on table public.param_options to authentica
 create table if not exists profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
-  role text not null default 'analyst' check (role in ('viewer','analyst','manager','admin')),
+  role text not null default 'analyst' check (role in ('viewer','analyst','manager','product','admin')),
   created_at timestamptz default now()
 );
 
@@ -152,11 +163,11 @@ alter table change_requests add column if not exists approval_note  text;
 alter table profiles drop constraint if exists profiles_role_check;
 -- 先把历史取值归一（editor 及任何非法值 → analyst），数据干净后再加约束
 update profiles set role = 'analyst'
-  where role is null or role not in ('viewer','analyst','manager','admin');
+  where role is null or role not in ('viewer','analyst','manager','product','admin');
 -- 指定审批人（把邮箱换成真实的需求经理账号）
 -- update profiles set role = 'manager' where email = 'manager@company.com';
 alter table profiles add constraint profiles_role_check
-  check (role in ('viewer','analyst','manager','admin'));
+  check (role in ('viewer','analyst','manager','product','admin'));
 alter table profiles alter column role set default 'analyst';
 
 
@@ -181,6 +192,17 @@ alter table change_requests add column if not exists approval_note  text;
 alter table change_requests add column if not exists assignee_id    uuid;
 alter table change_requests add column if not exists assignee_name  text;
 alter table change_requests add column if not exists assignee_mail  text;
+alter table change_requests add column if not exists custom         jsonb default '{}'::jsonb;
+alter table change_requests add column if not exists review_submitted_at timestamptz;
+alter table change_requests add column if not exists review_submitter    text;
+alter table change_requests add column if not exists reviewer_id         uuid;
+alter table change_requests add column if not exists reviewer_name       text;
+alter table change_requests add column if not exists reviewed_at         timestamptz;
+alter table change_requests add column if not exists review_conclusion   text;
+alter table change_requests add column if not exists review_minutes      text;
+alter table change_requests add column if not exists review_staff        text;
+alter table change_requests add column if not exists review_todos        jsonb default '[]'::jsonb;
+alter table change_requests add column if not exists review_meta         jsonb default '{}'::jsonb;
 notify pgrst, 'reload schema';
 
 -- ============================================================
@@ -205,3 +227,57 @@ create policy "auth all baseline_entries" on baseline_entries
 grant usage on schema public to authenticated;
 revoke all on table public.baseline_entries from anon;
 grant select, insert, update, delete on table public.baseline_entries to authenticated;
+
+-- ============================================================
+-- 【并发安全变更单号】计数器表 + 原子取号 RPC
+-- 多用户同时提交时，各自按本地最大流水号+1会算出同一编号。
+-- 改用数据库原子递增取号，按「项目代号 + 年份」独立计数，
+-- 首次取号自动以现有单据最大流水号为起点，保持原编号规则。
+-- ============================================================
+create table if not exists code_counters (
+  prefix text not null,
+  year   int  not null,
+  next_no int not null default 1,
+  primary key (prefix, year)
+);
+alter table code_counters enable row level security;
+grant usage on schema public to authenticated;
+grant select, insert, update on table public.code_counters to authenticated;
+revoke delete on table public.code_counters from authenticated;
+
+create or replace function next_change_code(p_prefix text, p_year int)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $fn$
+declare
+  v_no int;
+begin
+  insert into code_counters(prefix, year, next_no)
+  select p_prefix, p_year,
+         coalesce(max(substring(c.code from '(\d{4})$')::int), 0) + 1
+  from change_requests c
+  where c.code like p_prefix || '-' || p_year::text || '-%'
+  on conflict (prefix, year) do update
+    set next_no = code_counters.next_no + 1
+  returning next_no into v_no;
+
+  return p_prefix || '-' || p_year::text || '-' || lpad(v_no::text, 4, '0');
+end;
+$fn$;
+
+revoke all on function next_change_code(text, int) from public;
+grant execute on function next_change_code(text, int) to authenticated;
+
+-- 可选防线：code 全局唯一索引。若历史数据已有重复编号会创建失败，
+-- 此处用 DO 块兜底为 NOTICE，不中断其余脚本执行。
+do $idx$
+begin
+  create unique index if not exists change_requests_code_uidx on change_requests(code);
+exception when others then
+  raise notice '跳过 code 唯一索引（可能存在历史重复编号）：%', sqlerrm;
+end;
+$idx$;
+
+notify pgrst, 'reload schema';

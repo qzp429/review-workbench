@@ -1,9 +1,10 @@
 /* 需求变更评审工作台 · Service Worker
    版本号：每次发布前 +1，客户端会拉取新版本并清理旧缓存 */
-const VERSION = 'cr-workbench-v14';
+const VERSION = 'cr-workbench-v44';
 const CORE = [
   './',
   './index.html',
+  './review-workbench.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -35,16 +36,24 @@ self.addEventListener('fetch', event => {
   // 跨域请求（Supabase 接口 / CDN 脚本）直接走网络，不接管
   if (url.origin !== self.location.origin) return;
 
-  // 页面导航：网络优先，离线时回退到缓存的首页
+  // 页面导航：网络优先；离线时按请求路径回退对应缓存，避免跳转页自我循环
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
         .then(res => {
-          const copy = res.clone();
-          caches.open(VERSION).then(c => c.put('./index.html', copy));
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(VERSION).then(c => c.put(req.url, copy));
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html').then(hit => hit || caches.match('./')))
+        .catch(async () => {
+          const cache = await caches.open(VERSION);
+          return (await cache.match(req.url))
+            || (await cache.match('./review-workbench.html'))
+            || (await cache.match('./index.html'))
+            || (await cache.match('./'));
+        })
     );
     return;
   }
