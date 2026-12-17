@@ -19,6 +19,7 @@
     --accent:#2E90FA; --accent-soft:rgba(46,144,250,.14);
     --accent-hover:#4DA3FF; --accent-ink:#8CC3FF;
     --glow1:rgba(46,144,250,.10); --glow2:rgba(34,211,238,.05);
+    --grid-line:rgba(46,144,250,.055);
     --navy:#22D3EE; --navy-soft:rgba(34,211,238,.12);
     --ok:#2ECC8F; --ok-soft:rgba(46,204,143,.13);
     --warn:#F5A524; --warn-soft:rgba(245,165,36,.14);
@@ -41,6 +42,7 @@
     --accent-hover:#5EE8FB; --accent-ink:#8DEBFA;
     --navy:#7DD3FC; --navy-soft:rgba(125,211,252,.12);
     --glow1:rgba(34,211,238,.09); --glow2:rgba(125,211,252,.05);
+    --grid-line:rgba(34,211,238,.05);
   }
   html[data-theme="violet"]{
     --bg:#08060F; --bg2:#0C0916;
@@ -51,6 +53,7 @@
     --accent-hover:#A87BFF; --accent-ink:#C4A6FF;
     --navy:#E879F9; --navy-soft:rgba(232,121,249,.12);
     --glow1:rgba(139,92,246,.12); --glow2:rgba(232,121,249,.05);
+    --grid-line:rgba(139,92,246,.055);
   }
   html[data-theme="jade"]{
     --bg:#05100C; --bg2:#071813;
@@ -61,6 +64,7 @@
     --accent-hover:#34D399; --accent-ink:#6EE7B7;
     --navy:#2DD4BF; --navy-soft:rgba(45,212,191,.12);
     --glow1:rgba(16,185,129,.10); --glow2:rgba(45,212,191,.05);
+    --grid-line:rgba(16,185,129,.05);
   }
   html[data-theme="graphite"]{
     --bg:#0A0A0B; --bg2:#101011;
@@ -71,6 +75,7 @@
     --accent-hover:#FBBF24; --accent-ink:#FCD34D;
     --navy:#94A3B8; --navy-soft:rgba(148,163,184,.14);
     --glow1:rgba(245,158,11,.08); --glow2:rgba(148,163,184,.05);
+    --grid-line:rgba(245,158,11,.045);
   }
   html{scroll-behavior:smooth}
   body{
@@ -124,6 +129,17 @@
   .nav{display:flex;flex-direction:column;gap:16px;flex:1;min-height:0;overflow-y:auto}
   .nav-group{display:flex;flex-direction:column;gap:2px}
   .nav-label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#5C7086;padding:0 8px 5px}
+  /* 侧栏分组折叠：标题可点击收起/展开，收起后隐藏组内菜单 */
+  .nav-label.foldable{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;transition:.15s}
+  .nav-label.foldable:hover{color:var(--accent-ink)}
+  .nav-label .fold-chev{font-style:normal;font-size:13px;line-height:1;opacity:.9;transition:transform .18s}
+  .nav-group.collapsed .tab{display:none}
+  .nav-group.collapsed .nav-label .fold-chev{transform:rotate(-90deg)}
+  /* 二级菜单折叠：父级「参数配置」右侧箭头控制 分册映射/模板管理 收起/展开 */
+  .tab .sub-chev{margin-left:auto;font-style:normal;font-size:13px;line-height:1;opacity:.9;transition:transform .18s;padding:0 1px}
+  .tab .sub-chev:hover{color:var(--accent-ink);opacity:1}
+  .tab.sub-collapsed .sub-chev{transform:rotate(-90deg)}
+  .nav-group .tab.sub-collapsed ~ .tab.sub{display:none}
   .tab{display:flex;align-items:center;gap:9px;width:100%;background:none;border:1px solid transparent;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.01em;text-align:left;padding:8px 9px;cursor:pointer;transition:.15s}
   .tab svg{flex:none;opacity:.7}
   .tab:hover{background:rgba(255,255,255,.035);color:var(--ink)}
@@ -797,9 +813,58 @@
     .mats,.q7{grid-template-columns:1fr}
     .d-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
+
+  /* ---------- v52 科技感增强：背景网格 / 扫描线 / 数据流 / HUD 卡片 / 快捷换肤 ---------- */
+  .fx-layer{position:fixed;inset:0;pointer-events:none}
+  .fx-grid{z-index:0;
+    background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+    background-size:36px 36px;
+    -webkit-mask-image:radial-gradient(ellipse 95% 85% at 55% 35%,#000 25%,transparent 100%);
+    mask-image:radial-gradient(ellipse 95% 85% at 55% 35%,#000 25%,transparent 100%)}
+  .fx-scan{z-index:60}
+  .fx-scan i{position:absolute;left:0;right:0;top:-2%;height:1px;opacity:.5;
+    background:linear-gradient(90deg,transparent,var(--accent-soft) 35%,rgba(255,255,255,.22) 50%,var(--accent-soft) 65%,transparent);
+    animation:fx-scan 11s linear infinite}
+  @keyframes fx-scan{0%{top:-2%}100%{top:102%}}
+  .fx-stream{position:relative;height:2px;margin:0 26px 14px;overflow:hidden;border-radius:2px}
+  .fx-stream::before{content:"";position:absolute;inset:0;opacity:.55;
+    background:linear-gradient(90deg,transparent,var(--accent),var(--navy),transparent);
+    background-size:200% 100%;animation:fx-flow 5s linear infinite}
+  @keyframes fx-flow{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .app{position:relative;z-index:1}
+  /* HUD 卡片：右上角 L 型括号光标（左侧状态色竖条由原 ::before 提供） */
+  .stat-card::after{content:"";position:absolute;top:7px;right:7px;width:11px;height:11px;
+    border-top:2px solid var(--sc);border-right:2px solid var(--sc);opacity:.6}
+  /* 面板顶部强调渐变发丝线 */
+  .panel{position:relative}
+  .panel::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;z-index:1;pointer-events:none;
+    background:linear-gradient(90deg,var(--accent-soft),transparent 72%)}
+  /* 右上角快捷换肤 / 强调色 */
+  .theme-wrap{position:relative}
+  .theme-quick{display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;
+    border:1px solid var(--rule);background:rgba(13,21,30,.72);color:var(--accent-ink);border-radius:3px;cursor:pointer;transition:.15s}
+  .theme-quick:hover{border-color:var(--accent);color:#fff;box-shadow:0 0 12px var(--accent-soft)}
+  .theme-pop{position:absolute;top:40px;right:0;width:242px;padding:12px;z-index:80;
+    background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--rule-strong);
+    border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .theme-pop.hidden{display:none}
+  .tp-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .tp-row:last-of-type{margin-bottom:0}
+  .tp-label{flex:none;width:58px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:#5C7086;text-transform:uppercase}
+  .tp-skins{display:flex;gap:6px;flex-wrap:wrap}
+  .tp-skin{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;transition:.15s}
+  .tp-skin:hover{transform:scale(1.15)}
+  .tp-skin.active{border-color:#fff;box-shadow:0 0 8px var(--accent-soft)}
+  .tp-colors{display:flex;gap:5px;flex-wrap:wrap}
+  .tp-color{width:15px;height:15px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;transition:.15s}
+  .tp-color:hover{transform:scale(1.2)}
+  .tp-color.active{border-color:var(--ink)}
+  .tp-hint{margin-top:9px;font-size:10px;color:#5C7086;line-height:1.5}
 </style>
 </head>
 <body>
+<div class="fx-layer fx-grid" aria-hidden="true"></div>
+<div class="fx-layer fx-scan" aria-hidden="true"><i></i></div>
 <div class="login-gate" id="loginGate">
   <div class="login-card">
     <div class="lg-brand">
@@ -875,9 +940,13 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
           项目管理
         </button>
-        <button class="tab" data-view="params" data-roles="viewer,manager,product,admin">
+        <button class="tab parent" id="navParams" data-roles="viewer,manager,product,admin">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="7" cy="18" r="2"/></svg>
           参数配置
+        </button>
+        <button class="tab sub" data-view="params" data-roles="viewer,manager,product,admin">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.5"/><line x1="11" y1="6" x2="20" y2="6"/><circle cx="6" cy="12" r="2.5"/><line x1="11" y1="12" x2="20" y2="12"/><circle cx="6" cy="18" r="2.5"/><line x1="11" y1="18" x2="20" y2="18"/></svg>
+          码值配置
         </button>
         <button class="tab sub" data-view="entrymap" data-roles="viewer,manager,product,admin">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 4v7a4 4 0 004 4h7"/><circle cx="18" cy="15" r="2"/></svg>
@@ -891,7 +960,7 @@
 
       <div class="nav-group">
         <span class="nav-label">帮助</span>
-        <button class="tab" data-view="terms" data-roles="manager,product,admin">
+        <button class="tab" data-view="terms" data-roles="analyst,manager,product,admin">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 5.5v15"/><path d="M8 7.5h7M8 11h5"/></svg>
           术语说明
         </button>
@@ -911,11 +980,6 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>
           个人中心
         </button>
-      </div>
-
-      <div class="nav-group">
-        <span class="nav-label">项目阶段</span>
-        <div class="stage-switch" id="stageSwitch"></div>
       </div>
     </nav>
 
@@ -937,6 +1001,16 @@
         <p id="pageSub">按状态汇总当前项目的变更数量，快速掌握各阶段分布。</p>
       </div>
       <div class="ph-side">
+        <div class="theme-wrap">
+          <button class="theme-quick" id="btnThemeQuick" title="皮肤与强调色" aria-label="主题设置">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2a10 10 0 100 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.4-.3-.4-.5-.9-.5-1.4 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0022 10.5C22 5.8 17.5 2 12 2z"/></svg>
+          </button>
+          <div class="theme-pop hidden" id="themePop">
+            <div class="tp-row"><span class="tp-label">皮肤 Skin</span><div class="tp-skins" id="tpSkins"></div></div>
+            <div class="tp-row"><span class="tp-label">强调色</span><div class="tp-colors" id="tpColors"></div></div>
+            <p class="tp-hint">皮肤与「个人中心 → 外观主题」同步并保存到账号；强调色保存在本机浏览器，选第一个色块恢复皮肤默认。</p>
+          </div>
+        </div>
         <div class="top-user" id="userBox" title="打开个人中心">
           <span class="u-av" id="userAv"><b id="uIni">C</b></span>
           <span class="tu-meta">
@@ -948,6 +1022,7 @@
         </div>
       </div>
     </header>
+    <div class="fx-stream" aria-hidden="true"></div>
 
     <div class="content">
       <div id="emptyRoot" class="hidden"></div>
@@ -959,8 +1034,11 @@
       </div>
 
       <div class="toolbar" id="toolbar">
+        <select id="filterStage"><option value="">全部阶段</option></select>
         <select id="filterGrade"><option value="">全部等级</option></select>
         <select id="filterStatus"><option value="">全部状态</option></select>
+        <select id="filterVolume"><option value="">全部分册 / 模块</option></select>
+        <select id="filterRelease"><option value="">全部期望上线版本</option></select>
         <div class="search">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
           <input id="search" placeholder="搜索 CR 号 / 主题 / 提出方" />
@@ -1046,8 +1124,8 @@
   <section id="view-params" class="view hidden">
     <div class="view-head">
       <div>
-        <h3>参数配置</h3>
-        <p>把各阶段的受理窗口、受理方式、决策时限与本期规则沉淀为统一参数；维护所属分册 / 模块及其对应的基线条目，新建变更时按分册联动展示。初始化参数带「默认」标记，删除后可通过「恢复默认参数」找回；自定义项可编辑、删除，改动实时同步到 Supabase。需求经理可通过「下载模板」获取标准格式，整理后用「批量导入」一次维护多个参数项，或用「导出参数」备份当前配置。</p>
+        <h3>码值配置</h3>
+        <p>统一维护各配置项的码值（受理窗口、受理方式、决策时限、本期规则、分册 / 模块、影响系统、提出方、期望上线版本、变更类型、变更等级、破例类型等），新建变更表单与各处下拉选项实时取自此处的码值。初始化码值带「默认」标记，删除后可通过「恢复默认参数」找回；自定义项可编辑、删除，改动实时同步到 Supabase。需求经理可通过「下载模板」获取标准格式，整理后用「批量导入」一次维护多个参数项，或用「导出参数」备份当前配置。</p>
       </div>
       <button class="btn ghost" id="btnParamReset" data-roles="manager,product,admin">恢复默认参数</button>
     </div>
@@ -1133,7 +1211,7 @@
   <section id="view-tmpl" class="view hidden">
     <div class="panel">
       <div class="panel-head">
-        <h3>变更申请单模板</h3>
+        <h3>模板管理</h3>
         <span class="ph-right">
           <span class="hint" id="tmplHint"></span>
           <button class="btn ghost sm" id="tmplDownload">下载模板</button>
@@ -1142,10 +1220,13 @@
         </span>
       </div>
       <div class="pad" style="padding-top:10px;">
-        <div style="font-size:11.5px;line-height:1.8;color:#7C8FA2;margin-bottom:10px;">
-          维护「提出变更申请」弹框与申请单 Excel 模板的字段：可调整字段名称、控件类型与示例值，支持新增、编辑、删除与排序；内置字段删除后可通过「恢复默认」找回。配置保存后立即生效于新建表单、模板下载与申请单回填；自定义字段填写值随变更单保存，并在详情与台账导出中展示。
+        <!-- 模板类别页签：变更申请单模板 / 评审纪要模板 -->
+        <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
+          <button id="tmplTabCR" type="button" class="btn sm" style="min-width:150px;">变更申请单模板</button>
+          <button id="tmplTabRM" type="button" class="btn sm" style="min-width:150px;">评审纪要模板</button>
         </div>
-        <div class="emap-scroll" style="max-height:calc(100vh - 300px);">
+        <div style="font-size:11.5px;line-height:1.8;color:#7C8FA2;margin-bottom:10px;" id="tmplDesc"></div>
+        <div class="emap-scroll" style="max-height:calc(100vh - 320px);">
           <table class="tbl" id="tmplTable">
             <thead><tr>
               <th style="width:56px;">顺序</th>
@@ -1831,6 +1912,7 @@ const SYSTEM_DEFAULTS = ['信贷核心','风控平台','手机银行','网上银
 const TYPE_DEFAULTS = ['修改','新增','删除','降级'];
 const GRADE_DEFAULTS = ['A','B','C','D','E'];
 const RELEASE_DEFAULTS = ['本版本'];
+const REQUESTER_DEFAULTS = ['公司金融部','零售金融部','授信审批部','风险管理部','其他'];
 /* 多选值以全角竖线存入 text 字段，兼容云端与历史单值数据 */
 const MULTI_SEP = '｜';
 const splitMulti = v => !v ? [] : String(v).split(MULTI_SEP).map(s => s.trim()).filter(Boolean);
@@ -1844,6 +1926,7 @@ const PARAM_DEFS = [
   { key:'rule', name:'本期规则', ph:'例如：只接受有明确业务价值的必要调整' },
   { key:'volume', name:'所属分册 / 模块', ph:'例如：授信管理', defaults:VOLUME_DEFAULTS },
   { key:'system', name:'影响系统 / 接口', ph:'例如：信贷核心', defaults:SYSTEM_DEFAULTS },
+  { key:'requester', name:'提出方 / 条线', ph:'例如：公司金融部', defaults:REQUESTER_DEFAULTS },
   { key:'release', name:'期望上线版本', ph:'例如：本版本', defaults:RELEASE_DEFAULTS },
   { key:'ctype', name:'变更类型', ph:'例如：修改', defaults:TYPE_DEFAULTS },
   { key:'grade', name:'变更等级', ph:'例如：A', defaults:GRADE_DEFAULTS },
@@ -1908,6 +1991,37 @@ function refreshStatusUI(){
   renderTable();
 }
 
+/* 台账筛选器动态选项：所属分册/模块（参数库 + 现有数据并集去重）、期望上线版本（现有数据去重）。
+   重建时保留当前选中值（选中值已不存在则重置），并重绑 onchange 防止 innerHTML 清空事件。 */
+function refreshLedgerFilters(){
+  const fv = $('#filterVolume');
+  if (fv){
+    const curVal = fv.value;
+    const vals = [];
+    (paramLib.volume || []).forEach(v => { if (v && vals.indexOf(v) < 0) vals.push(v); });
+    items.forEach(it => splitMulti(it.volume).forEach(v => { if (v && vals.indexOf(v) < 0) vals.push(v); }));
+    fv.innerHTML = '<option value="">全部分册 / 模块</option>' +
+      vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    const stillHas = Array.from(fv.options).some(o => o.value === curVal);
+    fv.value = stillHas ? curVal : '';
+    if (!stillHas) filterVolume = '';
+    fv.onchange = e => { filterVolume = e.target.value; renderBoard(); renderTable(); };
+  }
+  const fr = $('#filterRelease');
+  if (fr){
+    const curVal = fr.value;
+    const vals = [];
+    items.forEach(it => { const r = (it.release || '').trim(); if (r && vals.indexOf(r) < 0) vals.push(r); });
+    vals.sort();
+    fr.innerHTML = '<option value="">全部期望上线版本</option>' +
+      vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    const stillHas = Array.from(fr.options).some(o => o.value === curVal);
+    fr.value = stillHas ? curVal : '';
+    if (!stillHas) filterRelease = '';
+    fr.onchange = e => { filterRelease = e.target.value; renderBoard(); renderTable(); };
+  }
+}
+
 function paramSelect(key, cur){
   const list = (paramLib[key] || []).slice();
   if (cur && list.indexOf(cur) < 0) list.unshift(cur);
@@ -1936,6 +2050,17 @@ async function loadCloudParams(){
       if (Array.isArray(arr) && arr.length){
         CR_FORM_FIELDS = arr;
         crFormSaveLocal();
+      }
+    }catch(e){}
+  }
+  // 评审纪要模板字段（key=rmform，同机制）
+  const rmRow = rows.find(r => r.key === RMFORM_CLOUD_KEY);
+  if (rmRow){
+    try{
+      const arr = JSON.parse(rmRow.value);
+      if (Array.isArray(arr) && arr.length){
+        RM_FORM_FIELDS = arr;
+        rmFormSaveLocal();
       }
     }catch(e){}
   }
@@ -1977,8 +2102,8 @@ function cloudParamDelete(key, value){
 async function cloudParamReset(){
   if (dbMode !== 'cloud' || !sb) return;
   setSync('syncing');
-  // 恢复默认参数仅重置码值参数，不动变更申请单模板配置（key=crform）
-  const del = await sb.from(TB_PARAM).delete().neq('key', '__none__').neq('key', CRFORM_CLOUD_KEY);
+  // 恢复默认参数仅重置码值参数，不动变更申请单模板（key=crform）与评审纪要模板（key=rmform）配置
+  const del = await sb.from(TB_PARAM).delete().neq('key', '__none__').neq('key', CRFORM_CLOUD_KEY).neq('key', RMFORM_CLOUD_KEY);
   if (del.error){ setSync('error', '参数重置失败：' + del.error.message); return; }
   try{
     await seedCloudParams();
@@ -2016,7 +2141,7 @@ let currentProjectId = '';
 let projectStage = 'S1';
 let baseline = '';
 let currentView = 'board';
-let filterGrade = '', filterStatus = '', searchText = '';
+let filterGrade = '', filterStatus = '', filterVolume = '', filterRelease = '', filterStage = '', searchText = '';
 // 变更台账子页签：todo=待办（尚未提交审批：草稿/退回/已受理/分析中/分析完成）；done=已办（已提交审批进入评审及之后）
 let ledgerTab = 'todo';
 const LEDGER_TODO = ['draft','returned','accepted','analyzing','analysis_done'];
@@ -2415,15 +2540,18 @@ function filteredItems(){
   // 待我审批（pending）与待我评审（pmreview）同属「只看本节点待办」的过滤分支：
   // pending → status=review 且指派给我；pmreview → status=pre_review（全员可见，不指派）
   const isPending = currentView === 'pending' || isPMReview;
-  // 变更台账仅展示「左侧所选项目阶段」的变更；看板统计、待我审批不受影响。
-  // 导出 Excel 在台账页触发，同样跟随该口径（所见即所得）。
-  const stageScoped = currentView === 'table';
+  // 评审看板与变更台账默认展示项目全阶段数据，可按「全部阶段」查询条件筛选；
+  // 待我审批 / 待我评审不受阶段筛选影响。导出 Excel 在台账页触发，同样跟随该口径（所见即所得）。
+  const stageScoped = currentView === 'table' || currentView === 'board';
   return items.filter(it =>
     (!isPending || (isPMReview ? it.status === 'pre_review' : (it.status === 'review' && it.assigneeId === me))) &&
-    (!stageScoped || it.stage === projectStage) &&
+    (!stageScoped || !filterStage || it.stage === filterStage) &&
     (!filterGrade || it.grade === filterGrade) &&
     (!filterStatus || it.status === filterStatus) &&
-    (!q || (it.code + ' ' + it.title + ' ' + it.requester + ' ' + fmtMulti(it.volume) + ' ' + fmtMulti(it.entry) + ' ' + fmtMulti(it.systems) + ' ' + (it.release || '')).toLowerCase().includes(q))
+    // 所属分册/模块为多选值字段：任一命中即算匹配；期望上线版本为单值精确匹配
+    (!filterVolume || splitMulti(it.volume).indexOf(filterVolume) >= 0) &&
+    (!filterRelease || (it.release || '').trim() === filterRelease) &&
+    (!q || (it.code + ' ' + it.title + ' ' + fmtMulti(it.requester) + ' ' + fmtMulti(it.volume) + ' ' + fmtMulti(it.entry) + ' ' + fmtMulti(it.systems) + ' ' + (it.release || '')).toLowerCase().includes(q))
   );
 }
 
@@ -2435,19 +2563,16 @@ function renderStage(){
   const p = project();
   $('#baselineCode').textContent = baseline || '未设置';
   $('#projStageTag').textContent = projectStage;
-  $('#projCount').textContent = (canSeeAll() ? '' : '本人 ') + items.length + ' 条变更';
-  $('#stageSwitch').innerHTML = STAGE_KEYS.map(k =>
-    `<button data-stage="${k}" class="${k === projectStage ? 'active' : ''}">${k}</button>`
-  ).join('');
-  $$('#stageSwitch button').forEach(b => b.onclick = () => {
-    const pr = project();
-    if (!pr) return;
-    pr.stage = b.dataset.stage;
-    applyProject();
-    adm.stage = projectStage;
-    persistProject(pr);
-    renderAll();
-  });
+  // 变更总数按角色可见口径统计（v55）：
+  //   需求经理 = 已提交审批及之后 + 待我审批（review）；产品经理 = 已提交审批及之后（含待产品评审，在「待我评审」处理）；
+  //   分析师 items 已按本人过滤；只读/管理员 = 全量。避免把经理看不到的草稿/受理分析数据计入总数。
+  let projCnt = items.length;
+  if (myRole === 'manager') projCnt = items.filter(it => MANAGER_LEDGER_DONE.includes(it.status) || it.status === 'review').length;
+  else if (myRole === 'product') projCnt = items.filter(it => MANAGER_LEDGER_DONE.includes(it.status)).length;
+  $('#projCount').textContent = (canSeeAll() ? '' : '本人 ') + projCnt + ' 条变更';
+  // 左侧菜单的项目阶段切换已移除：阶段改由评审看板/变更台账页的「全部阶段」查询条件控制
+  const sw = $('#stageSwitch');
+  if (sw) sw.innerHTML = '';
 }
 
 function renderKpis(){
@@ -2462,10 +2587,21 @@ const ACCEPT_BUCKET = ['accepted','analyzing','analysis_done'];
 const BOARD_LABELS = { accepted:'已受理 · 分析阶段' };
 /* 评审看板：仅按状态统计变更数量，不展示单据明细、不支持拖动流转 */
 function renderBoard(){
-  const data = filteredItems();
+  // 看板统计口径：仅需求分析师保留草稿统计；其他角色剔除草稿数据与「草稿」卡片列。
+  const noDraft = myRole !== 'analyst';
+  let data = filteredItems();
+  // 看板默认统计项目全部阶段数据，可按「全部阶段」查询条件筛选（与变更台账同口径）。
+  // 防御性兜底：需求分析师只统计本人提交的数据（isOwner 在 applyProject 已过滤，此处双保险）。
+  if (myRole === 'analyst') data = data.filter(isOwner);
+  if (noDraft) data = data.filter(it => it.status !== 'draft');
+  // 需求经理/产品经理：看板与台账「已办」完全同口径（MANAGER_LEDGER_DONE）——
+  // 未提交审批数据（草稿/退回/受理/分析中/分析完成）与待评审（在「待我审批」处理）
+  // 不进入经理看板统计；产品经理 additionally 剔除待产品评审（在「待我评审」处理）。
+  if (myRole === 'manager' || myRole === 'product') data = data.filter(managerLedgerScope);
   const banner = $('#boardEmpty');
   if (banner) banner.classList.toggle('hidden', items.length > 0);
-  const cols = displayStatuses().filter(s => s.key !== 'analyzing' && s.key !== 'analysis_done');
+  let cols = displayStatuses().filter(s => s.key !== 'analyzing' && s.key !== 'analysis_done');
+  if (noDraft) cols = cols.filter(s => s.key !== 'draft');
   const total = data.length;
   $('#board').innerHTML = cols.map(s => {
     const keys = s.key === 'accepted' ? ACCEPT_BUCKET : [s.key];
@@ -2480,6 +2616,7 @@ function renderBoard(){
 }
 
 function renderTable(){
+  refreshLedgerFilters();  // 分册/模块、期望上线版本筛选下拉随数据动态刷新（保留选中值）
   const isPMReview = currentView === 'pmreview';
   const isPending = currentView === 'pending' || isPMReview;
   // 需求经理只看「已提交审批」的变更：未提交审批数据（草稿/退回/受理/分析中/分析完成）对其不可见。
@@ -2552,7 +2689,7 @@ function renderTable(){
       <td class="tt">${esc(it.title)}${isLate(it) ? ' <span class="pill late">超时</span>' : ''}</td>
       <td><span class="grade g-${it.grade}">${it.grade}</span></td>
       <td>${esc(it.type)}</td>
-      <td>${esc(it.requester)}</td>
+      <td>${esc(fmtMulti(it.requester))}</td>
       <td><span class="cell-code ref" title="${esc(fmtMulti(it.entry))}">${esc(fmtMulti(it.entry))}</span></td>
       <td><span class="status-badge" style="background:${s.bg};color:${s.color}"><i></i>${s.label}</span></td>
       <td>${it.submitterName ? esc(it.submitterName) : '<span style="color:#5C7086">—</span>'}</td>
@@ -2688,6 +2825,27 @@ function openPMReturnDialog(code){
   };
 }
 
+/* 评审纪要模板 → 「开始评审」弹框纪要页签的控件 HTML（按模板字段顺序与控件类型渲染） */
+function rmFormCtrlsHTML(it){
+  return RM_FORM_FIELDS.map(def => {
+    const id = 'rmf_' + def.id;
+    let v = rmFieldValue(it, def);
+    if (def.id === 'round' && !v) v = '第 1 轮';
+    let ctrl;
+    if (def.type === 'select'){
+      const opts = (def.opts || []).map(o => `<option value="${esc(o)}"${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('');
+      ctrl = `<select id="${id}">${opts}</select>`;
+    } else if (def.type === 'date'){
+      ctrl = `<input type="date" id="${id}" value="${esc(v)}" />`;
+    } else if (def.type === 'textarea'){
+      ctrl = `<textarea id="${id}" rows="2" placeholder="${esc(def.sample || '')}">${esc(v)}</textarea>`;
+    } else {
+      ctrl = `<input type="text" id="${id}" value="${esc(v)}" placeholder="${esc(def.sample || '')}" />`;
+    }
+    return `<div${def.type === 'textarea' ? ' class="full"' : ''}><label>${esc(def.label)}</label>${ctrl}</div>`;
+  }).join('');
+}
+
 function openPMReviewDialog(code){
   if (!canApprove()) return denyEdit('approve');
   const it = items.find(x => x.code === code);
@@ -2695,7 +2853,6 @@ function openPMReviewDialog(code){
   const meta = (it.reviewMeta && typeof it.reviewMeta === 'object' && !Array.isArray(it.reviewMeta)) ? it.reviewMeta : {};
   const opinions = Array.isArray(meta.opinions) ? meta.opinions : [];
   const conclOpts = ['通过','有条件通过','不通过'].map(v => `<option value="${v}">${v}</option>`).join('');
-  const methodOpts = ['会议','会签','线上评审'].map(v => `<option value="${v}"${meta.method === v ? ' selected' : ''}>${v}</option>`).join('');
   const stanceOpts = ['同意','有条件','反对'].map(v => `<option value="${v}">${v}</option>`).join('');
   const tabBtn = (id, label) => `<button id="${id}" type="button" class="btn sm js-pmtab" style="min-width:130px;">${label}</button>`;
   $('#modalRoot').innerHTML = `<div class="overlay">
@@ -2718,17 +2875,10 @@ function openPMReviewDialog(code){
           ${tabBtn('pmTabTodos', 'TBD 待办事项')}
           <span class="hint" id="pmTabHint" style="margin-left:6px;"></span>
         </div>
-        <!-- 页签一：评审会议纪要（结构化） -->
+        <!-- 页签一：评审会议纪要（按模板管理配置动态渲染） -->
         <div id="pmPanelMinutes">
-          <div class="d-sec"><h4><span class="no">INFO</span> 评审基本信息</h4>
-            <div class="form-grid">
-              <div><label>评审轮次</label><input type="text" id="pmRound" value="${esc(meta.round || '第 1 轮')}" /></div>
-              <div><label>评审方式</label><select id="pmMethod">${methodOpts}</select></div>
-              <div class="full"><label>附加条件</label><textarea id="pmExtra" rows="2" placeholder="有条件通过时的附加条件、整改要求等">${esc(meta.extra || '')}</textarea></div>
-              <div class="full"><label>纪要正文</label><textarea id="pmMinutes" rows="3" placeholder="记录评审会议要点：评审范围、各方意见、风险与注意事项、后续安排等">${esc(it.reviewMinutes || '')}</textarea></div>
-              <div class="full"><label>评审意见汇总</label><textarea id="pmSummary" rows="3" placeholder="汇总各方评审意见与最终倾向">${esc(meta.summary || '')}</textarea></div>
-              <div><label>下次评审日期</label><input type="date" id="pmNextDate" value="${esc(meta.nextDate || '')}" /></div>
-            </div>
+          <div class="d-sec"><h4><span class="no">INFO</span> 评审基本信息<span class="hint">字段由「模板管理 · 评审纪要模板」配置</span></h4>
+            <div class="form-grid" id="pmRmFields">${rmFormCtrlsHTML(it)}</div>
           </div>
           <div class="d-sec"><h4><span class="no">SIGN</span> 评审意见（会签）<span class="hint">每位评审人一条意见，可新增 / 删除</span></h4>
             <div id="pmOpinionList"></div>
@@ -2816,18 +2966,21 @@ function openPMReviewDialog(code){
     it.reviewerName = me;
     it.reviewedAt = $('#pmReviewDate').value || todayISO();
     it.reviewConclusion = conclusion;
-    it.reviewMinutes = ($('#pmMinutes').value || '').trim();
     it.reviewStaff = ($('#pmStaff').value || '').trim();
     it.reviewTodos = todos;
-    // 结构化评审纪要：轮次 / 方式 / 附加条件 / 意见汇总 / 下次评审日期 / 会签意见列表
-    it.reviewMeta = {
-      round: ($('#pmRound').value || '').trim(),
-      method: $('#pmMethod').value || '',
-      extra: ($('#pmExtra').value || '').trim(),
-      summary: ($('#pmSummary').value || '').trim(),
-      nextDate: $('#pmNextDate').value || '',
-      opinions: opinionList
-    };
+    // 结构化评审纪要：按「评审纪要模板」字段顺序收集——
+    // minutes 字段写 reviewMinutes 保持兼容；内置字段写 reviewMeta 同名键；自定义字段写 reviewMeta.custom[label]
+    const metaNew = { custom: {} };
+    RM_FORM_FIELDS.forEach(def => {
+      const el = $('#rmf_' + def.id);
+      if (!el) return;
+      const v = (el.value || '').trim();
+      if (def.id === 'minutes'){ it.reviewMinutes = v; return; }
+      if (RM_FORM_DEFS.some(d => d.id === def.id)) metaNew[def.id] = v;
+      else metaNew.custom[def.label] = v;
+    });
+    metaNew.opinions = opinionList;
+    it.reviewMeta = metaNew;
     pushHistory(it, me + ' 产品评审完成：' + conclusion
       + (opinionList.length ? '（会签意见 ' + opinionList.length + ' 条）' : '')
       + (todos.length ? '（TBD 待办 ' + todos.length + ' 项）' : ''));
@@ -2847,7 +3000,7 @@ const EXPORT_COLS = [
   { t:'变更主题',      w:34, get:it => it.title },
   { t:'变更等级',      w:16, get:it => it.grade ? it.grade + ' 类 · ' + ((GRADES[it.grade] || {}).name || '') : '' },
   { t:'变更类型',      w:10, get:it => it.type },
-  { t:'提出方 / 条线',  w:20, get:it => it.requester },
+  { t:'提出方 / 条线',  w:20, get:it => fmtMulti(it.requester) },
   { t:'提交人',       w:14, get:it => it.submitterName },
   { t:'提交时间',     w:18, get:it => it.submittedAt },
   { t:'指派审批人',     w:14, get:it => it.assigneeName },
@@ -3724,8 +3877,12 @@ function gateStates(it){
 
 function drawerHTML(it){
   const s = statusOf(it.status);
-  // 结构化评审纪要（轮次/方式/意见汇总/会签意见等），历史数据兜底为空对象
+  // 结构化评审纪要（按评审纪要模板动态渲染字段区），历史数据兜底为空对象
   const rm = (it.reviewMeta && typeof it.reviewMeta === 'object' && !Array.isArray(it.reviewMeta)) ? it.reviewMeta : {};
+  const rmItems = RM_FORM_FIELDS.filter(def => def.id !== 'minutes').map(def => {
+    const v = rmFieldValue(it, def);
+    return v ? `<div class="bg-item"><span>${esc(def.label)}</span><p style="white-space:pre-wrap;">${esc(v)}</p></div>` : '';
+  }).join('');
   const stg = STAGES[it.stage] || STAGES[projectStage];
   const r = admissionCalc(it.grade, projectStage, it.whitelist, it.emergency);
   const gate = gateStates(it);
@@ -3785,7 +3942,7 @@ function drawerHTML(it){
     <div class="d-title">${esc(it.title)}</div>
     <div class="d-meta">
       <div><span>所属项目</span><b>${esc((project() || {}).name || '—')}</b></div>
-      <div><span>提出方 / 条线</span><b>${esc(it.requester)}</b></div>
+      <div><span>提出方 / 条线</span><b>${esc(fmtMulti(it.requester) || '—')}</b></div>
       <div><span>关联基线条目</span><b><span class="cell-code sm">${esc(fmtMulti(it.entry))}</span></b></div>
       <div><span>所属分册 / 模块</span><b>${esc(fmtMulti(it.volume) || '—')}</b></div>
       <div><span>影响系统 / 接口</span><b>${esc(fmtMulti(it.systems) || '—')}</b></div>
@@ -3816,11 +3973,10 @@ function drawerHTML(it){
       <div class="bg-list">
         ${it.reviewSubmittedAt ? `<div class="bg-item"><span>提交评审</span><p>${esc(it.reviewSubmitter || '—')} · ${esc(it.reviewSubmittedAt)}</p></div>` : ''}
         ${it.status === 'reviewed' ? `
-          <div class="bg-item"><span>评审结论</span><p><b>${esc(it.reviewConclusion || '—')}</b> · ${esc(it.reviewerName || '—')} · ${esc(it.reviewedAt || '—')}${rm.round ? ' · ' + esc(rm.round) : ''}${rm.method ? ' · ' + esc(rm.method) : ''}</p></div>
+          <div class="bg-item"><span>评审结论</span><p><b>${esc(it.reviewConclusion || '—')}</b> · ${esc(it.reviewerName || '—')} · ${esc(it.reviewedAt || '—')}</p></div>
           ${it.reviewStaff ? `<div class="bg-item"><span>评审人员</span><p>${esc(it.reviewStaff)}</p></div>` : ''}
+          ${rmItems}
           ${(rm.opinions || []).length ? `<div class="bg-item"><span>评审意见（会签）</span><p>${rm.opinions.map(o => esc((o.name || '评审人') + (o.stance ? '（' + o.stance + '）' : '') + '：' + (o.text || ''))).join('<br>')}</p></div>` : ''}
-          ${rm.summary ? `<div class="bg-item"><span>评审意见汇总</span><p>${esc(rm.summary)}</p></div>` : ''}
-          ${rm.nextDate ? `<div class="bg-item"><span>下次评审日期</span><p>${esc(rm.nextDate)}</p></div>` : ''}
           ${it.reviewMinutes ? `<div class="bg-item"><span>纪要正文</span><p>${esc(it.reviewMinutes)}</p></div>` : ''}
           ${(it.reviewTodos || []).length ? `<div class="bg-item"><span>TBD 待办事项</span><p>${it.reviewTodos.map(t =>
             esc('□ ' + t.item + (t.owner ? ' · 负责人 ' + t.owner : '') + (t.due ? ' · 截止 ' + t.due : '') + (t.changeCode ? ' · 关联 ' + t.changeCode : ''))).join('<br>')}</p></div>` : ''}
@@ -4456,7 +4612,7 @@ function openFlowDialog(code){
   const meta = [
     ['当前节点', `<span class="status-badge" style="background:${s.bg};color:${s.color}"><i></i>${s.label}</span>`],
     ['变更等级', esc(it.grade) + ' 类'],
-    ['提出方 / 条线', esc(it.requester || '—')],
+    ['提出方 / 条线', esc(fmtMulti(it.requester) || '—')],
     ['提交人', esc(it.submitterName || '—')],
     ['审批人', esc(it.approverName || '—')],
     ['评审结论', it.conclusion ? esc(it.conclusion) : '—'],
@@ -4496,13 +4652,16 @@ function openReviewMinutesDialog(code){
   const opinionsHTML = opinions.length ? opinions.map((o, i) =>
     `<div class="bg-item"><span>${esc(o.name || '评审人 ' + (i + 1))}${o.stance ? ' · ' + esc(o.stance) : ''}</span><p>${esc(o.text || '（无意见内容）')}</p></div>`
   ).join('') : '<div class="bg-item"><span>评审意见（会签）</span><p style="color:#5C7086">未登记会签意见</p></div>';
+  // 纪要结构化字段区：按「评审纪要模板」动态渲染（minutes 单独展示为纪要正文区）
+  const rmFieldsHTML = RM_FORM_FIELDS.filter(def => def.id !== 'minutes').map(def => {
+    const v = rmFieldValue(it, def);
+    return v ? `<div class="bg-item"><span>${esc(def.label)}</span><p style="white-space:pre-wrap;">${esc(v)}</p></div>` : '';
+  }).join('') || '<div class="bg-item"><span>评审基本信息</span><p style="color:#5C7086">未填写结构化纪要信息</p></div>';
   const metaRows = [
     ['评审结论', it.reviewConclusion ? `<b>${esc(it.reviewConclusion)}</b>` : '—'],
-    ['评审轮次 / 方式', esc((meta.round || '—') + (meta.method ? ' · ' + meta.method : ''))],
     ['评审人', esc(it.reviewerName || '—')],
     ['评审时间', esc((it.reviewedAt || '').slice(0, 16) || '—')],
     ['评审人员', esc(it.reviewStaff || '—')],
-    ['下次评审日期', esc(meta.nextDate || '—')],
     ['提交评审', esc((it.reviewSubmitter || '—') + ((it.reviewSubmittedAt || '') ? ' · ' + it.reviewSubmittedAt.slice(0, 16) : ''))]
   ];
   $('#modalRoot').innerHTML = `<div class="overlay">
@@ -4510,10 +4669,10 @@ function openReviewMinutesDialog(code){
       <div class="modal-head"><h2>评审纪要</h2><p>变更单 <b class="cell-code sm">${esc(it.code)}</b> · ${esc(it.title)}</p></div>
       <div class="modal-body">
         <div class="flow-meta">${metaRows.map(m => `<div class="fm">${m[0]}<b>${m[1]}</b></div>`).join('')}</div>
-        ${meta.extra ? `<div class="d-sec"><h4><span class="no">COND</span> 附加条件</h4><div class="bg-list"><div class="bg-item"><span>附加条件</span><p>${esc(meta.extra)}</p></div></div></div>` : ''}
+        <div class="d-sec"><h4><span class="no">INFO</span> 评审基本信息<span class="hint">按评审纪要模板展示</span></h4>
+          <div class="bg-list">${rmFieldsHTML}</div></div>
         <div class="d-sec"><h4><span class="no">SIGN</span> 评审意见（会签）<span class="hint">${opinions.length ? '共 ' + opinions.length + ' 条' : '无'}</span></h4>
           <div class="bg-list">${opinionsHTML}</div></div>
-        ${meta.summary ? `<div class="d-sec"><h4><span class="no">SUM</span> 评审意见汇总</h4><div class="bg-list"><div class="bg-item"><span>意见汇总</span><p style="white-space:pre-wrap;">${esc(meta.summary)}</p></div></div></div>` : ''}
         <div class="d-sec"><h4><span class="no">MINUTES</span> 纪要正文</h4>
           <div class="bg-list"><div class="bg-item"><span>会议纪要</span><p style="white-space:pre-wrap;">${it.reviewMinutes ? esc(it.reviewMinutes) : '<span style="color:#5C7086">未填写会议纪要</span>'}</p></div></div></div>
         <div class="d-sec"><h4><span class="no">TBD</span> 待办事项<span class="hint">${hasTodos ? '共 ' + it.reviewTodos.length + ' 项 · 均记录关联变更编号' : '无'}</span></h4>
@@ -4532,7 +4691,7 @@ function openImpactSheet(code){
   const has = k => (it.materials || []).includes(k);
   // 各维度从变更单现有字段归集已填信息；简表本身不额外存储，按业务口径映射展示
   const filled = {
-    biz:  [['提出方 / 条线', it.requester], ['变更类型', it.type], ['变更主题', it.title], ['提出背景', it.basis]],
+    biz:  [['提出方 / 条线', fmtMulti(it.requester)], ['变更类型', it.type], ['变更主题', it.title], ['提出背景', it.basis]],
     tech: [['影响系统 / 接口', fmtMulti(it.systems)], ['关联基线条目', fmtMulti(it.entry)], ['变更前', it.bgNow], ['变更后', it.bgImpact]],
     test: [['工作量', it.effort ? it.effort + ' 人天' : ''], ['回归范围说明', has('regress') ? '已提供' : ''], ['期望上线', (it.target || '').slice(0, 10)]],
     data: [['关联基线条目', fmtMulti(it.entry)], ['变更前后对照', has('diff') ? '已提供' : ''], ['期望版本', it.release]],
@@ -4678,7 +4837,7 @@ const STAGE_SCOPED_VIEWS = ['board','table','pending','metrics'];
 const VIEW_KICKERS = {
   admission:'ADMISSION · 受理判定',
   projects:'PROJECTS · 项目管理',
-  params:'CONFIG · 参数配置',
+  params:'CODES · 码值配置',
   entrymap:'MAPPING · 分册映射',
   tmpl:'TEMPLATES · 模板管理',
   pmreview:'PRODUCT REVIEW · 待我评审',
@@ -4692,7 +4851,7 @@ const VIEW_META = {
   admission:{ title:'受理判定', sub:'等级 × 阶段决定是否受理；冻结期仅保留白名单例外通道，未命中一律退回。' },
   metrics:{ title:'度量看板', sub:'八项指标对照阶段目标，含变更密度熔断、超时未决与破例清单。' },
   projects:{ title:'项目管理', sub:'多项目并行跟进：每个项目独立配置需求基线、阶段起止，以及受理窗口、决策时限与本期规则。' },
-  params:{ title:'参数配置', sub:'统一维护受理窗口、受理方式、决策时限、本期规则与所属分册/模块，新建或编辑项目时直接下拉选择。' },
+  params:{ title:'码值配置', sub:'统一维护各配置项码值：受理窗口、受理方式、决策时限、本期规则、分册 / 模块、影响系统、提出方、期望上线版本等；新增变更表单与各下拉选项实时取自此处的码值。' },
   entrymap:{ title:'分册映射', sub:'按项目维护各分册下的基线条目（编码 / 名称 / 备注），支持搜索、增删改查与 Excel 批量导入导出。' },
   tmpl:{ title:'模板管理', sub:'维护变更申请单模板字段：调整字段名称、控件类型与示例值，支持新增、编辑、删除与排序；配置即时生效于新建表单、模板下载与申请单回填。' },
   terms:{ title:'术语说明', sub:'CR 编号、基线、等级、状态、阶段、材料与机制术语的统一口径说明。' },
@@ -4733,14 +4892,141 @@ function storedTheme(){
   }catch(e){ return 'deep'; }
 }
 
+/* ---------- v52 右上角快捷换肤 / 强调色 ----------
+   皮肤复用 THEMES + applyTheme（与个人中心「外观主题」同一套数据）；
+   强调色以行内 CSS 变量覆盖当前皮肤的 --accent 系列，保存在本机 localStorage，
+   选「默认」色块即清除覆盖、恢复皮肤原生强调色。 */
+const ACCENT_PRESETS = [
+  { name:'默认', hex:'' },
+  { name:'青',  hex:'#22D3EE', hover:'#5EE8FB', ink:'#8DEBFA' },
+  { name:'蓝',  hex:'#3B82F6', hover:'#4DA3FF', ink:'#8CC3FF' },
+  { name:'紫',  hex:'#8B5CF6', hover:'#A87BFF', ink:'#C4A6FF' },
+  { name:'绿',  hex:'#10B981', hover:'#34D399', ink:'#6EE7B7' },
+  { name:'金',  hex:'#F59E0B', hover:'#FBBF24', ink:'#FCD34D' },
+  { name:'红',  hex:'#F04438', hover:'#FF6B5E', ink:'#FFB4AD' }
+];
+const ACCENT_LS = 'cr-accent';
+const hexRgba = (hex, a) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+};
+function applyAccent(p){
+  const rs = document.documentElement.style;
+  if (!p || !p.hex){
+    ['--accent','--accent-hover','--accent-ink','--accent-soft','--glow1'].forEach(k => rs.removeProperty(k));
+  }else{
+    rs.setProperty('--accent', p.hex);
+    rs.setProperty('--accent-hover', p.hover || p.hex);
+    rs.setProperty('--accent-ink', p.ink || p.hex);
+    rs.setProperty('--accent-soft', hexRgba(p.hex, .14));
+    rs.setProperty('--glow1', hexRgba(p.hex, .10));
+  }
+  try{ localStorage.setItem(ACCENT_LS, p && p.hex ? JSON.stringify(p) : ''); }catch(e){}
+  $$('#tpColors .tp-color').forEach(c => c.classList.toggle('active', c.dataset.acc === (p && p.hex || '')));
+}
+function curAccentHex(){
+  try{
+    const raw = localStorage.getItem(ACCENT_LS);
+    if (!raw) return '';
+    const p = JSON.parse(raw);
+    return p && p.hex ? p.hex : '';
+  }catch(e){ return ''; }
+}
+function restoreAccent(){
+  try{
+    const raw = localStorage.getItem(ACCENT_LS);
+    if (raw && raw !== '""') applyAccent(JSON.parse(raw));
+  }catch(e){}
+}
+function renderThemePop(){
+  const cur = curThemeId();
+  $('#tpSkins').innerHTML = THEMES.map(t =>
+    `<button class="tp-skin${t.id === cur ? ' active' : ''}" data-theme="${t.id}" title="${t.name}（${t.desc}）" style="background:linear-gradient(135deg,${t.sw[0]},${t.sw[1]})"></button>`
+  ).join('');
+  $$('#tpSkins .tp-skin').forEach(b => b.onclick = () => { applyTheme(b.dataset.theme); renderThemePop(); });
+  $('#tpColors').innerHTML = ACCENT_PRESETS.map(p =>
+    `<button class="tp-color${curAccentHex() === p.hex ? ' active' : ''}" data-acc="${p.hex || ''}" title="${p.name}" style="background:${p.hex || 'linear-gradient(135deg,#2E90FA,#22D3EE)'};${p.hex ? '' : 'border:1px dashed var(--rule-strong);'}"></button>`
+  ).join('');
+  $$('#tpColors .tp-color').forEach(b => b.onclick = () => {
+    const p = ACCENT_PRESETS.find(x => (x.hex || '') === b.dataset.acc);
+    if (p) applyAccent(p);
+  });
+}
+(function initThemeQuick(){
+  const btn = $('#btnThemeQuick'), pop = $('#themePop');
+  if (!btn || !pop) return;
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (pop.classList.contains('hidden')) renderThemePop();
+    pop.classList.toggle('hidden');
+  });
+  pop.addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', () => pop.classList.add('hidden'));
+  restoreAccent();
+})();
+
 function canAccessView(v){
   const tab = document.querySelector(`.tab[data-view="${v}"]`);
   if (!tab || !tab.dataset.roles) return true;
   return tab.dataset.roles.split(',').indexOf(myRole) >= 0;
 }
 
+/* ---------- 侧栏分组折叠（v53）：点击分组标题收起/展开组内菜单，状态存本机 ----------
+   仅对带 .nav-label 标题的分组生效；角色切换导致的整组隐藏（syncNavGroups）不受影响。 */
+const NAV_FOLD_LS = 'cr-nav-fold';
+let navFold = (() => { try{ return JSON.parse(localStorage.getItem(NAV_FOLD_LS)) || {}; }catch(e){ return {}; } })();
+const saveNavFold = () => { try{ localStorage.setItem(NAV_FOLD_LS, JSON.stringify(navFold)); }catch(e){} };
+function initNavFold(){
+  $$('.nav-group').forEach((g, gi) => {
+    const label = g.querySelector('.nav-label');
+    if (!label) return;
+    const key = 'g' + gi + '-' + (label.textContent || '').trim();
+    g.__foldKey = key;
+    label.classList.add('foldable');
+    label.insertAdjacentHTML('beforeend', '<i class="fold-chev" aria-hidden="true">▾</i>');
+    const apply = () => g.classList.toggle('collapsed', !!navFold[key]);
+    apply();
+    label.onclick = () => { navFold[key] = !navFold[key]; saveNavFold(); apply(); };
+  });
+}
+function expandGroupFor(view){
+  const tab = document.querySelector(`.tab[data-view="${view}"]`);
+  if (!tab) return;
+  const g = tab.closest('.nav-group');
+  if (g && g.__foldKey && navFold[g.__foldKey]){
+    navFold[g.__foldKey] = false;
+    saveNavFold();
+    g.classList.remove('collapsed');
+  }
+  // 二级菜单折叠：当前视图为 码值配置/分册映射/模板管理 时自动展开「参数配置」的二级菜单
+  if (view === 'params' || view === 'entrymap' || view === 'tmpl'){
+    if (navFold['sub-params']){ navFold['sub-params'] = false; saveNavFold(); }
+    const p = document.getElementById('navParams');
+    if (p) p.classList.remove('sub-collapsed');
+  }
+}
+/* 二级菜单折叠：父级菜单（参数配置）为纯折叠入口——整体点击即收起/展开三个二级菜单（码值配置/分册映射/模板管理） */
+function initSubFold(){
+  const parent = document.getElementById('navParams');
+  if (!parent) return;
+  const key = 'sub-params';
+  if (!parent.querySelector('.sub-chev')){
+    parent.insertAdjacentHTML('beforeend', '<i class="sub-chev" aria-hidden="true" title="收起 / 展开二级菜单">▾</i>');
+  }
+  const apply = () => parent.classList.toggle('sub-collapsed', !!navFold[key]);
+  apply();
+  const toggle = () => {
+    navFold[key] = !navFold[key];
+    saveNavFold();
+    apply();
+  };
+  parent.onclick = toggle;  // 覆盖通用 tab 点击（父级无 data-view，不进入页面）
+  parent.querySelector('.sub-chev').onclick = e => { e.stopPropagation(); toggle(); };
+}
+
 function updateView(){
   if (!canAccessView(currentView)) currentView = 'board';
+  expandGroupFor(currentView);  // 当前视图所在分组若被折叠，自动展开
   $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === currentView));
   // board 用看板；table/pending 都用台账视图（pending 是台账的特化版：只显示待自己审批的）
   const showBoard = currentView === 'board';
@@ -4766,7 +5052,10 @@ function updateView(){
   const meta = VIEW_META[currentView] || VIEW_META.board;
   let sub = meta.sub;
   if (showBoard){
-    sub = '按状态汇总变更数量，快速掌握各阶段分布；' + (canSeeAll() ? '统计范围为当前项目全部变更。' : '仅统计你本人提交的变更。');
+    sub = '按状态汇总变更数量，默认统计项目全部阶段的数据，可用「全部阶段」查询条件筛选。' +
+      ((myRole === 'manager' || myRole === 'product')
+        ? '统计口径与变更台账一致：仅含已提交审批及之后的数据。'
+        : (canSeeAll() ? '' : '仅统计你本人提交的变更。'));
   } else if (showTable){
     if (currentView === 'pending'){
       if (!canApprove()) sub = '当前账号无审批权限，此视图仅对需求经理开放。';
@@ -4775,8 +5064,8 @@ function updateView(){
       if (!canApprove()) sub = '当前账号无评审权限，此视图仅对产品经理开放。';
       else sub = '仅显示需求经理已批准、等待产品评审的变更；点击"开始评审"录入评审结论、会议纪要与 TBD 待办事项，或"退回"退回需求经理。';
     } else {
-      // 变更台账统一口径：仅当前项目阶段；需求经理再叠加「只看已提交审批」
-      const stageTip = '仅展示当前项目阶段 ' + projectStage + ' 的变更；';
+      // 变更台账统一口径：默认展示项目全部阶段，可按「全部阶段」查询条件筛选；需求经理再叠加「只看已提交审批」
+      const stageTip = '默认展示项目全部阶段的变更，可用「全部阶段」查询条件筛选；';
       if (myRole === 'manager') sub = stageTip + '且仅展示需求经理已审批（已批准 / 已否决及之后）的数据，待评审数据在「待我审批」处理。';
       else if (!canSeeAll()) sub = stageTip + '仅显示你本人提交的变更，完善信息并勾齐准入材料后可提交审批。';
       else if (!canApprove()) sub = stageTip + '只读视图：可查看、筛选与导出数据，写操作由需求分析师与需求经理完成。';
@@ -4815,7 +5104,6 @@ function renderAll(){
     $('#projStageTag').textContent = '—';
     $('#projCount').textContent = '0 条变更';
     $('#baselineCode').textContent = '未设置';
-    $('#stageSwitch').innerHTML = '';
     renderPendingCount();
     $('#pageKicker').textContent = 'NO PROJECT';
     if (standalone){
@@ -4868,10 +5156,13 @@ function switchProject(pid){
   currentProjectId = pid;
   applyProject();
   adm.stage = projectStage;
-  filterGrade = ''; filterStatus = ''; searchText = '';
-  const fg = $('#filterGrade'), fs = $('#filterStatus'), sq = $('#search');
+  filterGrade = ''; filterStatus = ''; filterVolume = ''; filterRelease = ''; filterStage = ''; searchText = '';
+  const fg = $('#filterGrade'), fs = $('#filterStatus'), fv = $('#filterVolume'), fr = $('#filterRelease'), fst = $('#filterStage'), sq = $('#search');
   if (fg) fg.value = '';
   if (fs) fs.value = '';
+  if (fv) fv.value = '';
+  if (fr) fr.value = '';
+  if (fst) fst.value = '';
   if (sq) sq.value = '';
   closeDrawer();
   renderAll();
@@ -5026,6 +5317,7 @@ const PARAM_ALIASES = (() => {
     '分册':'volume', '模块':'volume', '所属分册':'volume', '所属分册模块':'volume',
     '系统':'system', '影响系统':'system', '接口':'system', '影响系统接口':'system',
     '版本':'release', '上线版本':'release',
+    '提出方':'requester', '条线':'requester', '提出部门':'requester', '提出方条线':'requester',
     '类型':'ctype', '等级':'grade', '状态':'status',
     '白名单':'whitelist', '破例':'whitelist'
   });
@@ -5178,12 +5470,13 @@ async function cloudParamImport(keys, mode){
   }
 }
 
-/* ---------- 关联基线条目：分册联动 + 模糊查询下拉 ---------- */
-let entryPopup = null, entryActive = -1, entryPool = [];
+/* ---------- 多选下拉通用组件：所属分册/模块、影响系统/接口、关联基线条目统一 combo 样式 ---------- */
+let comboPopup = null, comboActive = -1, comboCtx = null;
 
-function closeEntryPopup(){
-  if (entryPopup){ entryPopup.remove(); entryPopup = null; }
-  entryActive = -1;
+function closeComboPopup(){
+  if (comboPopup){ comboPopup.remove(); comboPopup = null; }
+  comboActive = -1;
+  comboCtx = null;
 }
 
 /* ---------- 多选标签通用渲染（数据源为 DOM 标签，兼顾 combo 与 select 两种入口） ---------- */
@@ -5200,7 +5493,7 @@ function msAdd(boxId, v){
   tag.className = 'ms-tag';
   tag.dataset.v = v;
   tag.innerHTML = `<span>${esc(v)}</span><b title="移除">×</b>`;
-  tag.querySelector('b').onclick = () => tag.remove();
+  tag.querySelector('b').onclick = () => { tag.remove(); if (box.__onRemove) box.__onRemove(); };
   box.appendChild(tag);
 }
 function msRender(boxId, arr){
@@ -5210,42 +5503,54 @@ function msRender(boxId, arr){
   (arr || []).forEach(v => msAdd(boxId, v));
 }
 
-function pickEntry(v){
-  const inp = $('#nEntry');
-  msAdd('nEntryTags', v);
-  if (inp){ inp.value = ''; inp.placeholder = '继续添加条目，或输入后按回车'; }
-  closeEntryPopup();
+/* 分册与基线条目存在逻辑从属关系：已选分册变化后，同步清除不再属于任何已选分册的基线条目 */
+function syncEntryTagsToVolumes(){
+  const valid = [];
+  msValues('nVolumeTags').forEach(v => entriesOf(v).forEach(x => { if (valid.indexOf(x) < 0) valid.push(x); }));
+  let removed = false;
+  msValues('nEntryTags').forEach(v => {
+    if (valid.indexOf(v) < 0){
+      const box = $('#nEntryTags');
+      const tag = box && Array.from(box.querySelectorAll('.ms-tag')).find(t => t.dataset.v === v);
+      if (tag){ tag.remove(); removed = true; }
+    }
+  });
+  // 若条目弹层正开着，刷新候选列表（被清除的条目重新回到候选中）
+  if (removed && comboPopup && comboCtx && comboCtx.boxId === 'nEntryTags') paintComboPopup();
+}
+
+function pickMS(inputId, boxId, v){
+  msAdd(boxId, v);
+  const inp = $('#' + inputId);
+  if (inp){ inp.value = ''; inp.placeholder = '继续从下拉选择添加'; }
+  closeComboPopup();
   if (inp) inp.focus();
 }
 
-function paintEntryPopup(){
-  if (!entryPopup) return;
-  const inp = $('#nEntry');
+function pickEntry(v){ pickMS('nEntry', 'nEntryTags', v); }
+
+function paintComboPopup(){
+  if (!comboPopup || !comboCtx) return;
+  const inp = $('#'+comboCtx.inputId);
   const kw = (inp ? inp.value : '').trim().toLowerCase();
-  const vols = msValues('nVolumeTags');
-  const chosen = msValues('nEntryTags');
-  const hits = entryPool.filter(v => chosen.indexOf(v) < 0 && (!kw || v.toLowerCase().indexOf(kw) >= 0));
+  const chosen = msValues(comboCtx.boxId);
+  const pool = comboCtx.getPool();
+  const hits = pool.filter(v => chosen.indexOf(v) < 0 && (!kw || v.toLowerCase().indexOf(kw) >= 0));
   if (!hits.length){
-    entryPopup.innerHTML = `<div class="combo-empty">${!vols.length
-      ? '请先选择「所属分册 / 模块」，条目将按所选分册筛选'
-      : (entryPool.length ? '无匹配条目，可直接手工录入' : '所选分册尚未配置基线条目，可在「参数配置 → 分册映射」中添加，也可直接手工录入')}</div>`;
+    comboPopup.innerHTML = `<div class="combo-empty">${comboCtx.emptyText()}</div>`;
     return;
   }
-  entryPopup.innerHTML = hits.map((v, i) => `<div class="combo-item${i === entryActive ? ' on' : ''}" data-ev="${esc(v)}">${esc(v)}</div>`).join('');
-  $$('#entryPopup .combo-item').forEach(el => {
-    el.onmousedown = e => { e.preventDefault(); pickEntry(el.dataset.ev); };
+  comboPopup.innerHTML = hits.map((v, i) => `<div class="combo-item${i === comboActive ? ' on' : ''}" data-ev="${esc(v)}">${esc(v)}</div>`).join('');
+  Array.from(comboPopup.querySelectorAll('.combo-item')).forEach(el => {
+    el.onmousedown = e => { e.preventDefault(); comboCtx.pick(el.dataset.ev); };
   });
 }
 
-function openEntryPopup(){
-  const inp = $('#nEntry');
+function openComboPopup(cfg){
+  const inp = $('#'+cfg.inputId);
   if (!inp) return;
-  closeEntryPopup();
-  const vols = msValues('nVolumeTags');
-  // 分册可多选：候选条目池按所有已选分册合并并去重
-  const pool = [];
-  vols.forEach(v => entriesOf(v).forEach(x => { if (pool.indexOf(x) < 0) pool.push(x); }));
-  entryPool = pool;
+  closeComboPopup();
+  comboCtx = cfg;
   const r = inp.getBoundingClientRect();
   const box = document.createElement('div');
   box.className = 'combo-list';
@@ -5256,47 +5561,79 @@ function openEntryPopup(){
   box.style.width = Math.max(r.width, 240) + 'px';
   box.style.zIndex = 200;
   document.body.appendChild(box);
-  entryPopup = box;
-  paintEntryPopup();
+  comboPopup = box;
+  paintComboPopup();
 }
 
-function wireEntryCombo(){
-  const inp = $('#nEntry'), vol = $('#nVolume');
-  if (!inp || !vol) return;
-  inp.onfocus = () => openEntryPopup();
-  inp.onclick = () => { if (!entryPopup) openEntryPopup(); };
-  inp.oninput = () => { if (entryPopup) paintEntryPopup(); else openEntryPopup(); };
-  inp.onblur = () => setTimeout(closeEntryPopup, 120);
+function wireCombo(cfg){
+  const inp = $('#'+cfg.inputId);
+  if (!inp) return;
+  inp.onfocus = () => openComboPopup(cfg);
+  inp.onclick = () => { if (!comboPopup || comboCtx !== cfg) openComboPopup(cfg); };
+  inp.oninput = () => { if (comboPopup && comboCtx === cfg) paintComboPopup(); else openComboPopup(cfg); };
+  inp.onblur = () => setTimeout(closeComboPopup, 120);
   inp.onkeydown = e => {
-    if (e.key === 'Escape'){ closeEntryPopup(); return; }
+    if (e.key === 'Escape'){ closeComboPopup(); return; }
     if (e.key === 'Enter'){
-      const on = entryPopup && entryPopup.querySelector('.combo-item.on');
-      if (on){ e.preventDefault(); pickEntry(on.dataset.ev); }
-      else if (inp.value.trim()){ e.preventDefault(); pickEntry(inp.value.trim()); }
+      // 仅允许从下拉候选中选定（不支持手工录入任意值）；输入仅作筛选
+      const on = (comboPopup && comboCtx === cfg) ? comboPopup.querySelector('.combo-item.on') : null;
+      if (on){ e.preventDefault(); cfg.pick(on.dataset.ev); }
       return;
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
-      if (!entryPopup) openEntryPopup();
-      const list = entryPopup ? entryPopup.querySelectorAll('.combo-item') : [];
+      if (!comboPopup || comboCtx !== cfg) openComboPopup(cfg);
+      const list = comboPopup ? comboPopup.querySelectorAll('.combo-item') : [];
       if (!list.length) return;
       e.preventDefault();
-      entryActive = e.key === 'ArrowDown' ? (entryActive + 1) % list.length : (entryActive - 1 + list.length) % list.length;
-      paintEntryPopup();
+      comboActive = e.key === 'ArrowDown' ? (comboActive + 1) % list.length : (comboActive - 1 + list.length) % list.length;
+      paintComboPopup();
     }
   };
-  vol.onchange = () => {
-    // 分册多选：选中即加入标签并复位下拉，条目候选池随已选分册刷新
-    const v = vol.value;
-    if (v){ msAdd('nVolumeTags', v); vol.value = ''; }
-    inp.value = '';
-    inp.placeholder = msValues('nVolumeTags').length ? '选择或输入基线条目' : '请先选择所属分册 / 模块';
-    if (entryPopup) openEntryPopup();
-    inp.focus();
-  };
+}
+
+/* 三个多选字段统一 combo 下拉：分册/系统取参数配置码值，基线条目按已选分册联动 */
+function wireMSCombos(){
+  // 分册标签被移除时，同步清除不再属于任何已选分册的基线条目（两者逻辑从属）
+  const vBox = $('#nVolumeTags');
+  if (vBox) vBox.__onRemove = syncEntryTagsToVolumes;
+  wireCombo({
+    inputId:'nVolume', boxId:'nVolumeTags',
+    getPool: () => paramLib.volume || [],
+    emptyText: () => (paramLib.volume || []).length ? '无匹配分册 / 模块（仅支持选择已配置的码值）' : '请在「参数配置」中配置分册 / 模块码值',
+    pick: v => pickMS('nVolume', 'nVolumeTags', v),
+  });
+  wireCombo({
+    inputId:'nSystems', boxId:'nSystemsTags',
+    getPool: () => paramLib.system || [],
+    emptyText: () => (paramLib.system || []).length ? '无匹配系统 / 接口（仅支持选择已配置的码值）' : '请在「参数配置」中配置影响系统 / 接口码值',
+    pick: v => pickMS('nSystems', 'nSystemsTags', v),
+  });
+  wireCombo({
+    inputId:'nRequester', boxId:'nRequesterTags',
+    getPool: () => paramLib.requester || [],
+    emptyText: () => (paramLib.requester || []).length ? '无匹配提出方 / 条线（仅支持选择已配置的码值）' : '请在「参数配置」中配置提出方 / 条线码值',
+    pick: v => pickMS('nRequester', 'nRequesterTags', v),
+  });
+  wireCombo({
+    inputId:'nEntry', boxId:'nEntryTags',
+    getPool: () => {
+      // 基线条目候选池按所有已选分册合并并去重
+      const pool = [];
+      msValues('nVolumeTags').forEach(v => entriesOf(v).forEach(x => { if (pool.indexOf(x) < 0) pool.push(x); }));
+      return pool;
+    },
+    emptyText: () => {
+      const vols = msValues('nVolumeTags');
+      return !vols.length
+        ? '请先选择「所属分册 / 模块」，条目将按所选分册筛选'
+        : ((comboCtx && comboCtx.getPool().length) ? '无匹配条目（仅支持选择已配置的基线条目）' : '所选分册尚未配置基线条目，可在「参数配置 → 分册映射」中添加');
+    },
+    pick: v => pickEntry(v),
+  });
   // 滚动发生在 modal-body（弹窗已改为头部/按钮固定、内容区滚动），联想框需随之关闭
   const modalBody = $('#modalRoot .modal .modal-body');
-  if (modalBody) modalBody.onscroll = closeEntryPopup;
-  window.onresize = closeEntryPopup;
+  if (modalBody) modalBody.onscroll = closeComboPopup;
+  window.onresize = closeComboPopup;
 }
 
 function startParamEdit(btn){
@@ -5748,7 +6085,7 @@ const CR_FORM_DEFS = [
   { label:'变更等级',            id:'nGrade',    type:'select', sample:'A' },
   { label:'变更类型',            id:'nType',     type:'select', sample:'修改' },
   { label:'项目阶段',            id:'nStage',    type:'select', sample:'S1' },
-  { label:'提出方 / 条线',        id:'nRequester',type:'text',   sample:'信贷业务部 · 李静' },
+  { label:'提出方 / 条线',        id:'nRequester',type:'multi',  sample:'公司金融部、零售金融部' },
   { label:'所属分册 / 模块',      id:'nVolume',   type:'multi',  sample:'信贷管理、合同管理' },
   { label:'关联基线条目',        id:'nEntry',    type:'multi',  sample:'SXGL-0001、SXGL-0002' },
   { label:'影响系统 / 接口',      id:'nSystems',  type:'multi',  sample:'信贷管理系统、核心系统' },
@@ -5890,30 +6227,63 @@ function openTmplFieldDialog(idx){
     crFormPersist();
   };
 }
+/* 模板管理页当前页签：cr=变更申请单模板，rm=评审纪要模板 */
+let tmplTab = 'cr';
+const TMPL_TAB_META = {
+  cr: {
+    title: '变更申请单模板',
+    desc: '维护「提出变更申请」弹框与申请单 Excel 模板的字段：可调整字段名称、控件类型与示例值，支持新增、编辑、删除与排序；内置字段删除后可通过「恢复默认」找回。配置保存后立即生效于新建表单、模板下载与申请单回填；自定义字段填写值随变更单保存，并在详情与台账导出中展示。',
+    get fields(){ return CR_FORM_FIELDS; },
+    del: crFormDeleteField, move: crFormMove, edit: openTmplFieldDialog, reset: crFormReset, add: () => openTmplFieldDialog(-1),
+    typeLabel: crFormTypeLabel, pill: f => f.custom, download: true
+  },
+  rm: {
+    title: '评审纪要模板',
+    desc: '维护「开始评审」弹框纪要页签与评审纪要展示的结构化字段（评审轮次、评审方式、附加条件、纪要正文、评审意见汇总、下次评审日期等）：可调整字段名称、控件类型与示例值，支持新增、编辑、删除与排序；内置字段删除后可通过「恢复默认」找回。配置保存后立即生效于评审录入、评审纪要查看与详情展示；「评审意见（会签）」为固定区域，不在此维护。',
+    get fields(){ return RM_FORM_FIELDS; },
+    del: rmFormDeleteField, move: rmFormMove, edit: openRmFieldDialog, reset: rmFormReset, add: () => openRmFieldDialog(-1),
+    typeLabel: rmFormTypeLabel, pill: f => !f.builtin, download: false
+  }
+};
 function renderTmplPage(){
   const body = $('#tmplBody');
   if (!body) return;
+  const meta = TMPL_TAB_META[tmplTab];
+  const fields = meta.fields;
   const canEdit = canManageConfig();
+  // 页签按钮态与说明文字
+  const tabCR = $('#tmplTabCR'), tabRM = $('#tmplTabRM');
+  if (tabCR && tabRM){
+    tabCR.className = 'btn sm' + (tmplTab === 'cr' ? ' accent' : ' ghost');
+    tabRM.className = 'btn sm' + (tmplTab === 'rm' ? ' accent' : ' ghost');
+    tabCR.onclick = () => { tmplTab = 'cr'; renderTmplPage(); };
+    tabRM.onclick = () => { tmplTab = 'rm'; renderTmplPage(); };
+  }
+  const desc = $('#tmplDesc');
+  if (desc) desc.textContent = meta.desc;
+  // 下载模板仅申请单模板需要；纪要模板隐藏
+  const btnDl = $('#tmplDownload');
+  if (btnDl) btnDl.classList.toggle('hidden', !meta.download);
   const hint = $('#tmplHint');
-  if (hint) hint.textContent = '共 ' + CR_FORM_FIELDS.length + ' 个字段' + (canEdit ? '' : ' · 仅需求经理可维护');
-  body.innerHTML = CR_FORM_FIELDS.length ? CR_FORM_FIELDS.map((f, i) => `<tr data-ti="${i}">
+  if (hint) hint.textContent = meta.title + ' · 共 ' + fields.length + ' 个字段' + (canEdit ? '' : ' · 仅需求经理可维护');
+  body.innerHTML = fields.length ? fields.map((f, i) => `<tr data-ti="${i}">
     <td><span class="cell-num">${i + 1}</span></td>
     <td>${esc(f.label)}</td>
-    <td>${esc(crFormTypeLabel(f.type))}</td>
+    <td>${esc(meta.typeLabel(f.type))}</td>
     <td style="white-space:normal;max-width:320px;">${esc(f.type === 'select' ? ((f.opts || []).join('、') || '—') : (f.sample || '—'))}</td>
-    <td>${f.custom ? '<span class="pill">自定义</span>' : '<span class="pill wl">内置</span>'}</td>
+    <td>${meta.pill(f) ? '<span class="pill">自定义</span>' : '<span class="pill wl">内置</span>'}</td>
     <td class="col-action">${canEdit ? `<button class="btn ghost sm" data-tup="${i}" title="上移"${i === 0 ? ' disabled style="opacity:.35;"' : ''}>↑</button>
-      <button class="btn ghost sm" data-tdown="${i}" title="下移"${i === CR_FORM_FIELDS.length - 1 ? ' disabled style="opacity:.35;"' : ''}>↓</button>
+      <button class="btn ghost sm" data-tdown="${i}" title="下移"${i === fields.length - 1 ? ' disabled style="opacity:.35;"' : ''}>↓</button>
       <button class="btn ghost sm" data-tedit="${i}">编辑</button>
       <button class="btn ghost sm js-tmpl-del" data-tdel="${i}">删除</button>` : '<span style="color:#5C7086">只读</span>'}</td>
   </tr>`).join('') : '<tr><td colspan="6" class="empty-line">暂无字段：请「恢复默认」或「新增字段」。</td></tr>';
-  $$('#tmplBody [data-tup]').forEach(b => b.onclick = () => crFormMove(Number(b.dataset.tup), -1));
-  $$('#tmplBody [data-tdown]').forEach(b => b.onclick = () => crFormMove(Number(b.dataset.tup || b.dataset.tdown), 1));
-  $$('#tmplBody [data-tedit]').forEach(b => b.onclick = () => openTmplFieldDialog(Number(b.dataset.tedit)));
-  $$('#tmplBody [data-tdel]').forEach(b => b.onclick = () => crFormDeleteField(Number(b.dataset.tdel)));
-  const btnAdd = $('#tmplAdd'), btnReset = $('#tmplReset'), btnDl = $('#tmplDownload');
-  if (btnAdd) btnAdd.onclick = () => openTmplFieldDialog(-1);
-  if (btnReset) btnReset.onclick = crFormReset;
+  $$('#tmplBody [data-tup]').forEach(b => b.onclick = () => meta.move(Number(b.dataset.tup), -1));
+  $$('#tmplBody [data-tdown]').forEach(b => b.onclick = () => meta.move(Number(b.dataset.tup || b.dataset.tdown), 1));
+  $$('#tmplBody [data-tedit]').forEach(b => b.onclick = () => meta.edit(Number(b.dataset.tedit)));
+  $$('#tmplBody [data-tdel]').forEach(b => b.onclick = () => meta.del(Number(b.dataset.tdel)));
+  const btnAdd = $('#tmplAdd'), btnReset = $('#tmplReset');
+  if (btnAdd) btnAdd.onclick = meta.add;
+  if (btnReset) btnReset.onclick = meta.reset;
   if (btnDl) btnDl.onclick = downloadCRFormTemplate;
 }
 function resolveCRFormField(label){
@@ -5927,6 +6297,130 @@ function resolveCRFormField(label){
   // 直接以字段 id 指定（如 nTitle）
   def = CR_FORM_FIELDS.find(d => d.id.toLowerCase() === s.toLowerCase());
   return def || null;
+}
+/* ---------- 评审纪要模板字段（与申请单模板同机制：localStorage + param_options 表，key=rmform） ----------
+   内置字段对应「开始评审」弹框纪要页签的结构化信息；minutes 字段值仍写 reviewMinutes 保持兼容。
+   自定义字段值存入 reviewMeta.custom（label → value），评审弹框 / 纪要查看 / 详情抽屉按模板动态渲染。 */
+const RM_FORM_LS = 'cr-workbench-rmform';
+const RMFORM_CLOUD_KEY = 'rmform';
+const RMFORM_TYPES = [['text','文本'],['textarea','多行文本'],['date','日期'],['select','下拉']];
+const RM_FORM_DEFS = [
+  { id:'round',    label:'评审轮次',     type:'text',     sample:'第 1 轮', builtin:true },
+  { id:'method',   label:'评审方式',     type:'select',   opts:['会议','会签','线上评审'], sample:'会议', builtin:true },
+  { id:'extra',    label:'附加条件',     type:'textarea', sample:'有条件通过时的附加条件、整改要求等', builtin:true },
+  { id:'minutes',  label:'纪要正文',     type:'textarea', sample:'评审范围、各方意见、风险与注意事项、后续安排', builtin:true },
+  { id:'summary',  label:'评审意见汇总', type:'textarea', sample:'汇总各方评审意见与最终倾向', builtin:true },
+  { id:'nextDate', label:'下次评审日期', type:'date',     sample:'', builtin:true }
+];
+let RM_FORM_FIELDS = (() => {
+  try{
+    const raw = localStorage.getItem(RM_FORM_LS);
+    const arr = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(arr) && arr.length) return arr;
+  }catch(e){}
+  return RM_FORM_DEFS.map(d => Object.assign({}, d));
+})();
+function rmFormSaveLocal(){
+  try{ localStorage.setItem(RM_FORM_LS, JSON.stringify(RM_FORM_FIELDS)); }catch(e){}
+}
+function rmFormNewId(){
+  let i = 1, id;
+  do { id = 'rmC' + i; i++; } while (RM_FORM_FIELDS.some(f => f.id === id));
+  return id;
+}
+function rmFormTypeLabel(t){
+  const m = RMFORM_TYPES.find(x => x[0] === t);
+  return m ? m[1] : '文本';
+}
+async function cloudRmFormSave(){
+  if (!canManageConfig()) return;
+  if (dbMode !== 'cloud' || !sb) return;
+  // 同 key 旧行先删后写，保证整份配置原子替换
+  const del = await sb.from(TB_PARAM).delete().eq('key', RMFORM_CLOUD_KEY);
+  if (del.error){ setSync('error', '评审纪要模板同步失败：' + del.error.message); return; }
+  const res = await sb.from(TB_PARAM).upsert({ key: RMFORM_CLOUD_KEY, value: JSON.stringify(RM_FORM_FIELDS), sort: 0 });
+  if (res.error) setSync('error', '评审纪要模板同步失败：' + res.error.message);
+  else setSync('ok');
+}
+function rmFormPersist(){
+  rmFormSaveLocal();
+  cloudRmFormSave();
+  renderTmplPage();
+}
+function rmFormMove(i, d){
+  const j = i + d;
+  if (j < 0 || j >= RM_FORM_FIELDS.length) return;
+  const t = RM_FORM_FIELDS[i];
+  RM_FORM_FIELDS[i] = RM_FORM_FIELDS[j];
+  RM_FORM_FIELDS[j] = t;
+  rmFormPersist();
+}
+function rmFormDeleteField(i){
+  const f = RM_FORM_FIELDS[i];
+  if (!f) return;
+  confirmDialog('删除纪要模板字段', '确定删除字段「' + f.label + '」吗？评审弹框与评审纪要展示将不再包含该字段；已评审变更的历史数据不受影响。', () => {
+    RM_FORM_FIELDS.splice(i, 1);
+    rmFormPersist();
+  });
+}
+function rmFormReset(){
+  confirmDialog('恢复默认纪要模板', '将把评审纪要模板恢复为系统默认字段，自定义新增的字段会被清空（已评审的变更不受影响）。继续吗？', () => {
+    RM_FORM_FIELDS = RM_FORM_DEFS.map(d => Object.assign({}, d));
+    rmFormPersist();
+  });
+}
+function openRmFieldDialog(idx){
+  if (!canManageConfig()) return denyEdit('config');
+  const editing = idx >= 0 ? RM_FORM_FIELDS[idx] : null;
+  const f = editing || { label:'', type:'text', sample:'', opts:[] };
+  const typeOpts = RMFORM_TYPES.map(([v, n]) => `<option value="${v}"${v === (f.type || 'text') ? ' selected' : ''}>${n}</option>`).join('');
+  $('#modalRoot').innerHTML = `<div class="overlay">
+    <div class="modal" style="width:460px;">
+      <div class="modal-head"><h2>${editing ? '编辑纪要模板字段' : '新增纪要模板字段'}</h2><p>字段名称将作为评审弹框与评审纪要展示的标签，保存后立即生效。</p></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="full"><label>字段名称 *</label><input type="text" id="rfLabel" value="${esc(f.label)}" placeholder="例如：评审地点" /></div>
+          <div><label>控件类型</label><select id="rfType">${typeOpts}</select></div>
+          <div><label>示例值</label><input type="text" id="rfSample" value="${esc(f.sample || '')}" placeholder="用于填写提示" /></div>
+          <div class="full hidden" id="rfOptsRow"><label>下拉选项（用顿号或逗号分隔）</label><input type="text" id="rfOpts" value="${esc((f.opts || []).join('、'))}" placeholder="选项A、选项B、选项C" /></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" id="rfCancel">取消</button>
+        <button class="btn accent" id="rfOk">保存</button>
+      </div>
+    </div>
+  </div>`;
+  const syncType = () => { $('#rfOptsRow').classList.toggle('hidden', $('#rfType').value !== 'select'); };
+  $('#rfType').onchange = syncType;
+  syncType();
+  $('#rfCancel').onclick = closeModal;
+  $('#rfOk').onclick = () => {
+    const label = $('#rfLabel').value.trim();
+    if (!label){ $('#rfLabel').style.borderColor = 'var(--accent)'; $('#rfLabel').focus(); return; }
+    if (RM_FORM_FIELDS.some((x, i) => x.label === label && i !== idx)){ alertDialog('字段重复', '已存在同名字段「' + label + '」，请更换字段名称。'); return; }
+    const type = $('#rfType').value;
+    const nf = {
+      id: editing ? f.id : rmFormNewId(),
+      label,
+      type,
+      sample: $('#rfSample').value.trim()
+    };
+    if (type === 'select') nf.opts = $('#rfOpts').value.split(/[、,，]/).map(s => s.trim()).filter(Boolean);
+    if (editing) nf.builtin = !!f.builtin; else nf.builtin = false;
+    if (editing) RM_FORM_FIELDS[idx] = nf;
+    else RM_FORM_FIELDS.push(nf);
+    closeModal();
+    rmFormPersist();
+  };
+}
+/* 读取变更单上某纪要模板字段的值：内置 id 对应 reviewMeta 已知键，minutes 走 reviewMinutes，自定义走 custom[label] */
+function rmFieldValue(it, def){
+  const m = (it.reviewMeta && typeof it.reviewMeta === 'object' && !Array.isArray(it.reviewMeta)) ? it.reviewMeta : {};
+  if (def.id === 'minutes') return it.reviewMinutes || '';
+  if (Object.prototype.hasOwnProperty.call(m, def.id)) return m[def.id] || '';
+  const c = (m.custom && typeof m.custom === 'object') ? m.custom : {};
+  return c[def.label] || '';
 }
 function downloadCRFormTemplate(){
   const rows = CR_FORM_FIELDS.map(d => [d.label, d.sample]);
@@ -5957,7 +6451,7 @@ function _crFillOne(def, raw){
   const id = def.id;
   // 多选填充的是 tags 容器，与 combo 输入框是否存在无关，优先处理
   if (def.type === 'multi'){
-    const boxId = id === 'nEntry' ? 'nEntryTags' : (id === 'nVolume' ? 'nVolumeTags' : 'nSystemsTags');
+    const boxId = id === 'nEntry' ? 'nEntryTags' : (id === 'nVolume' ? 'nVolumeTags' : (id === 'nRequester' ? 'nRequesterTags' : 'nSystemsTags'));
     const parts = val.split(/[、,，|｜;；\n]+/).map(x => x.trim()).filter(Boolean);
     msRender(boxId, parts);
     return parts.length > 0;
@@ -6022,9 +6516,9 @@ function openNewModal(){
   const pick = (arr, def) => (arr && arr.length ? arr : def);
   const gradeOpts = pick(paramLib.grade, GRADE_DEFAULTS).map(g => `<option value="${esc(g)}">${esc(GRADES[g] ? g + ' 类 · ' + GRADES[g].name : g)}</option>`).join('');
   const typeOpts = pick(paramLib.ctype, TYPE_DEFAULTS).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
-  const volOpts = (paramLib.volume || []).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
-  const sysOpts = pick(paramLib.system, SYSTEM_DEFAULTS).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  // 所属分册/模块、影响系统/接口、关联基线条目均为 combo 下拉（wireMSCombos 统一接线）
   const releaseOpts = pick(paramLib.release, RELEASE_DEFAULTS).map(v => `<option value="${esc(v)}"${v === '本版本' ? ' selected' : ''}>${esc(v)}</option>`).join('');
+  // 提出方 / 条线：与分册/系统同款 combo 多选下拉（wireMSCombos 统一接线），码值来自参数配置 requester 项
   const wlOpts = ['<option value="">无（不属例外通道）</option>'].concat(pick(paramLib.whitelist, WHITELIST).map(w => `<option value="${esc(w)}">${esc(w)}</option>`)).join('');
   // 模板管理维护的自定义字段：追加在固定字段之后
   const customHtml = CR_FORM_FIELDS.filter(f => f.custom).map(f => {
@@ -6065,27 +6559,40 @@ function openNewModal(){
           <div><label>变更等级（需求管理组初判）</label><select id="nGrade">${gradeOpts}</select></div>
           <div><label>变更类型</label><select id="nType">${typeOpts}</select></div>
           <div><label>项目阶段 *</label><select id="nStage">${stageOpts}</select></div>
-          <div><label>提出方 / 条线 *</label><input type="text" id="nRequester" placeholder="例如：信贷业务部 · 李静" /></div>
+          <div><label>提出方 / 条线 *（可多选）</label>
+            <div class="ms-field" id="nRequesterField" onclick="if(event.target===this)document.getElementById('nRequester').focus()">
+              <div class="ms-tags" id="nRequesterTags"></div>
+              <div class="combo">
+                <input type="text" id="nRequester" placeholder="点击从下拉选择…" autocomplete="off" />
+                <span class="combo-caret">▼</span>
+              </div>
+            </div>
+          </div>
           <div><label>所属分册 / 模块（可多选）</label>
             <div class="ms-field" id="nVolumeField" onclick="if(event.target===this)document.getElementById('nVolume').focus()">
               <div class="ms-tags" id="nVolumeTags"></div>
-              <select id="nVolume"><option value="">选择后添加…</option>${volOpts}</select>
+              <div class="combo">
+                <input type="text" id="nVolume" placeholder="点击从下拉选择…" autocomplete="off" />
+                <span class="combo-caret">▼</span>
+              </div>
             </div>
           </div>
           <div><label>关联基线条目 *（可多选）</label>
             <div class="ms-field" id="nEntryField">
               <div class="ms-tags" id="nEntryTags"></div>
               <div class="combo">
-                <input type="text" id="nEntry" placeholder="选择或输入后回车添加…" autocomplete="off" />
+                <input type="text" id="nEntry" placeholder="点击从下拉选择…" autocomplete="off" />
                 <span class="combo-caret">▼</span>
               </div>
             </div>
-            <div class="ms-hint">点选或输入后按回车加入，可添加多条</div>
           </div>
           <div><label>影响系统 / 接口（可多选）</label>
             <div class="ms-field" id="nSystemsField" onclick="if(event.target===this)document.getElementById('nSystems').focus()">
               <div class="ms-tags" id="nSystemsTags"></div>
-              <select id="nSystems"><option value="">选择后添加…</option>${sysOpts}</select>
+              <div class="combo">
+                <input type="text" id="nSystems" placeholder="点击从下拉选择…" autocomplete="off" />
+                <span class="combo-caret">▼</span>
+              </div>
             </div>
           </div>
           <div><label>工作量（人天）</label><input type="number" id="nEffort" min="0" step="0.5" value="5" /></div>
@@ -6117,21 +6624,21 @@ function openNewModal(){
   $('#formFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (f) handleCRFormUpload(f); e.target.value = ''; };
   $('#btnFormDel').onclick = clearCRFormUpload;
   // 遮罩点击不再关闭弹框：仅通过「取消 / 关闭」按钮关闭，避免误操作丢失填写内容
-  wireEntryCombo();
-  $('#nSystems').onchange = e => { if (e.target.value){ msAdd('nSystemsTags', e.target.value); e.target.value = ''; } };
+  wireMSCombos();
   // mode: 'draft'=暂存草稿 / 'analyzing'=提交受理（进入分析阶段，仍在分析师名下）
   let saving = false;
   const saveNew = async mode => {
     if (saving) return;
     const title = $('#nTitle').value.trim();
-    const requester = $('#nRequester').value.trim();
+    const requester = joinMulti(msValues('nRequesterTags'));
     const stage = $('#nStage').value;
     const entry = joinMulti(msValues('nEntryTags'));
     if (!title || !requester || !entry || !stage){
-      ['nTitle','nRequester','nStage'].forEach(id => {
+      ['nTitle','nStage'].forEach(id => {
         const el = $('#' + id);
         if (el && !el.value.trim()) el.style.borderColor = 'var(--accent)';
       });
+      if (!requester){ const box = $('#nRequesterField'); if (box) box.style.borderColor = 'var(--accent)'; }
       if (!entry){ const box = $('#nEntryField'); if (box) box.style.borderColor = 'var(--accent)'; }
       return;
     }
@@ -6191,7 +6698,7 @@ function openNewModal(){
   $('#nSave').onclick = () => saveNew('analyzing');
 }
 
-function closeModal(){ closeEntryPopup(); $('#modalRoot').innerHTML = ''; }
+function closeModal(){ closeComboPopup(); $('#modalRoot').innerHTML = ''; }
 
 function confirmDialog(title, text, onOk){
   $('#modalRoot').innerHTML = `<div class="overlay">
@@ -6212,6 +6719,8 @@ function confirmDialog(title, text, onOk){
    初始化
    ============================================================ */
 function initFilters(){
+  $('#filterStage').insertAdjacentHTML('beforeend',
+    STAGE_KEYS.map(k => `<option value="${k}">${k} · ${STAGE_DEFAULTS[k].name}</option>`).join(''));
   $('#filterGrade').insertAdjacentHTML('beforeend',
     ['A','B','C','D','E'].map(g => `<option value="${g}">${g} 类</option>`).join(''));
   $('#filterStatus').insertAdjacentHTML('beforeend',
@@ -6219,11 +6728,16 @@ function initFilters(){
 }
 
 $$('.tab').forEach(tab => tab.onclick = () => {
+  // 纯父级菜单（如「参数配置」）不带 data-view：点击仅折叠/展开二级菜单，不进入页面
+  if (!tab.dataset.view) return;
   currentView = tab.dataset.view;
   updateView();
 });
 $('#filterGrade').onchange = e => { filterGrade = e.target.value; renderBoard(); renderTable(); };
 $('#filterStatus').onchange = e => { filterStatus = e.target.value; renderBoard(); renderTable(); };
+$('#filterStage').onchange = e => { filterStage = e.target.value; renderBoard(); renderTable(); };
+$('#filterVolume').onchange = e => { filterVolume = e.target.value; renderBoard(); renderTable(); };
+$('#filterRelease').onchange = e => { filterRelease = e.target.value; renderBoard(); renderTable(); };
 $('#search').oninput = e => { searchText = e.target.value; renderBoard(); renderTable(); };
 // 变更台账「待办 / 已办」子页签切换
 $$('#ledgerTabs button').forEach(b => b.onclick = () => {
@@ -7125,6 +7639,8 @@ function pwaInstallUI(){
 
 async function boot(){
   initFilters();
+  initNavFold();
+  initSubFold();
   applyTheme(storedTheme(), { silent:true });
   initSupabase();
   renderAll();
